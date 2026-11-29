@@ -1,5 +1,7 @@
 #include "xprotolabinterface.h"
 #include <QApplication>
+#include <QStyle>
+#include <QStyleFactory>
 #include <QStyleHints>
 
 // Older versions stored settings under "Gabotronics Xscope/Settings" and
@@ -26,6 +28,20 @@ int main(int argc, char *argv[]) {
     // The stylesheets (win-css.qss, mac-css.qss) assume a light palette. Qt 6 follows the
     // system dark mode, which would give white text on the light backgrounds.
     a.styleHints()->setColorScheme(Qt::ColorScheme::Light);
+    // Some platform themes hand over a palette of their own and ignore that request (qt6ct or
+    // KDE with a dark color scheme on Linux): light text on the stylesheets' light backgrounds,
+    // labels unreadable. Then take Fusion's light palette (the palette only, not the style).
+    // Windows and macOS follow the request, and their styles' own palettes stay.
+#if !defined(Q_OS_WIN) && !defined(Q_OS_MACOS)
+    const QPalette palette = a.palette();
+    if(palette.color(QPalette::Window).lightness() < 128 ||
+            palette.color(QPalette::WindowText).lightness() > palette.color(QPalette::Window).lightness()) {
+        if(QStyle *fusion = QStyleFactory::create("Fusion")) {
+            a.setPalette(fusion->standardPalette());
+            delete fusion;
+        }
+    }
+#endif
     // Organization name used for QSettings. Set before any widget is created,
     // since member dialogs (Bootloader, CustomTheme) read settings in their constructors.
     QCoreApplication::setOrganizationName("Gabotronics");
