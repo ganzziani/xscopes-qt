@@ -6,3 +6,5 @@
 *.sh text eol=lf
 packaging/linux/AppRun text eol=lf
 packaging/linux/Dockerfile text eol=lf
+*.desktop text eol=lf
+*.rules text eol=lf

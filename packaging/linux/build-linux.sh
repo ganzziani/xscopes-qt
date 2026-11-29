@@ -40,8 +40,10 @@ VERSION="$(sed -n 's/^VERSION *= *//p' "$REPO/XprotolabInterface.pro" | tr -d '\
 QTVER="$("$QTDIR/bin/qmake" -query QT_VERSION)"
 APPIMAGE="XScopes-Interface-$VERSION-x86_64.AppImage"
 DEB="xscopes-qt_$VERSION-1_amd64.deb"
-# The Windows checkout this may run from has CRLF files and another owner
-GIT=(git -C "$REPO" -c "safe.directory=*" -c core.autocrlf=true --no-optional-locks)
+# The Windows checkout this may run from has another owner and CRLF files (core.autocrlf=true in
+# its own config): `status` compares with autocrlf, `archive` must not convert (the repository's
+# LF text; a CRLF udev rule or desktop file does not work)
+GIT=(git -C "$REPO" -c "safe.directory=*" --no-optional-locks)
 
 echo "XScopes Interface $VERSION, Qt $QTVER, glibc $(ldd --version | head -1 | grep -o '[0-9.]*$')"
 for f in "$TOOLS/linuxdeploy-x86_64.AppImage" "$TOOLS/linuxdeploy-plugin-qt-x86_64.AppImage"; do
@@ -52,9 +54,9 @@ done
     exit 1; }
 
 # --- 1. source -------------------------------------------------------------------------------
-if [ $DIRTY = 0 ] && [ -n "$("${GIT[@]}" status --porcelain)" ]; then
+if [ $DIRTY = 0 ] && [ -n "$("${GIT[@]}" -c core.autocrlf=true status --porcelain)" ]; then
     echo "ERROR: the working tree has changes; commit them, or pass --dirty for a test build" >&2
-    "${GIT[@]}" status --short >&2
+    "${GIT[@]}" -c core.autocrlf=true status --short >&2
     exit 1
 fi
 COMMIT="$("${GIT[@]}" rev-parse --short HEAD)"
@@ -65,8 +67,12 @@ mkdir -p "$WORK/src" "$WORK/build" "$OUT"
 if [ $DIRTY = 1 ]; then
     (cd "$REPO" && "${GIT[@]}" ls-files -z | tar --null -T - -cf -) | tar -x -C "$WORK/src"
 else
-    "${GIT[@]}" archive HEAD | tar -x -C "$WORK/src"
+    "${GIT[@]}" -c core.autocrlf=false archive HEAD | tar -x -C "$WORK/src"
 fi
+# A --dirty tree from a Windows checkout has CRLF text: the files that go into the packages as
+# text get LF (lf <src> <dst> [mode])
+lf() { install -Dm"${3:-644}" /dev/null "$2" && sed 's/\r$//' "$1" > "$2"; }
+PKG="$WORK/src/packaging/linux"
 
 # --- 2. build --------------------------------------------------------------------------------
 echo "[2/5] Building"
@@ -79,22 +85,19 @@ echo "[3/5] AppDir"
 APPDIR="$WORK/AppDir"
 DOC="$APPDIR/usr/share/doc/xscopes-qt"
 install -Dm755 "$WORK/build/xscope" "$APPDIR/usr/bin/xscope"
-install -Dm644 "$HERE/xscopes-qt.desktop" "$APPDIR/usr/share/applications/xscopes-qt.desktop"
 for s in 16 24 32 48 64 256; do
     install -Dm644 "$WORK/src/Bitmaps/GT-icon$s.png" "$APPDIR/usr/share/icons/hicolor/${s}x$s/apps/xscopes-qt.png"
 done
-install -Dm644 "$WORK/src/extra/linux/64-xscope.rules" "$APPDIR/usr/lib/udev/rules.d/64-xscope.rules"
+lf "$WORK/src/extra/linux/64-xscope.rules" "$APPDIR/usr/lib/udev/rules.d/64-xscope.rules"
 # The licences (licenses/README.md, packaging checklist), as next to the Windows xscope.exe
-install -Dm644 "$WORK/src/gpl.txt" "$DOC/gpl.txt"
-mkdir -p "$DOC/licenses"
-cp "$WORK/src/licenses/"* "$DOC/licenses/"
-mkdir -p "$DOC/licenses/dfu-programmer"
+lf "$WORK/src/gpl.txt" "$DOC/gpl.txt"
+for f in "$WORK/src/licenses/"*; do lf "$f" "$DOC/licenses/$(basename "$f")"; done
 for f in COPYING AUTHORS PATCHES.md; do
-    cp "$WORK/src/third_party/dfu-programmer/$f" "$DOC/licenses/dfu-programmer/"
+    lf "$WORK/src/third_party/dfu-programmer/$f" "$DOC/licenses/dfu-programmer/$f"
 done
 "$PYTHON" -I "$WORK/src/packaging/windows/qt-third-party.py" --platform linux \
     --version "$QTVER" --docs "$QT_DOCS" --out "$DOC/licenses/Qt-third-party.txt"
-sed -e "s/@VERSION@/$VERSION/g" -e "s/@QTVER@/$QTVER/g" "$HERE/ReadMe.txt" > "$DOC/ReadMe.txt"
+sed -e 's/\r$//' -e "s/@VERSION@/$VERSION/g" -e "s/@QTVER@/$QTVER/g" "$PKG/ReadMe.txt" > "$DOC/ReadMe.txt"
 
 # Qt and its ICU are bundled, and the few X11 helper libraries Qt's xcb plugin needs that some
 # desktops lack (xcb-util family, MIT). Everything a desktop has anyway stays the system's:
@@ -113,10 +116,15 @@ EXCLUDE=(
 args=()
 for e in "${EXCLUDE[@]}"; do args+=(--exclude-library "$e"); done
 export APPIMAGE_EXTRACT_AND_RUN=1 QMAKE="$QTDIR/bin/qmake" LD_LIBRARY_PATH="$QTDIR/lib"
+# linuxdeploy installs the desktop file (in usr/share/applications and the AppDir root), the 256 px
+# icon and the AppRun, from the exported source with LF endings
+mkdir -p "$WORK/deploy"
+lf "$PKG/xscopes-qt.desktop" "$WORK/deploy/xscopes-qt.desktop"
+lf "$PKG/AppRun" "$WORK/deploy/AppRun" 755
+cp "$WORK/src/Bitmaps/GT-icon256.png" "$WORK/deploy/xscopes-qt.png"
 "$TOOLS/linuxdeploy-x86_64.AppImage" --appdir "$APPDIR" \
-    -d "$APPDIR/usr/share/applications/xscopes-qt.desktop" \
-    -i "$APPDIR/usr/share/icons/hicolor/256x256/apps/xscopes-qt.png" \
-    --custom-apprun "$HERE/AppRun" "${args[@]}" --plugin qt > "$WORK/linuxdeploy.log" 2>&1 ||
+    -d "$WORK/deploy/xscopes-qt.desktop" -i "$WORK/deploy/xscopes-qt.png" \
+    --custom-apprun "$WORK/deploy/AppRun" "${args[@]}" --plugin qt > "$WORK/linuxdeploy.log" 2>&1 ||
     { tail -30 "$WORK/linuxdeploy.log" >&2; exit 1; }
 # The Qt plugin deploys its plugins' dependencies without the exclude list: take them out again,
 # with the per-package doc folders linuxdeploy copied (the licences are collected below)
@@ -142,6 +150,10 @@ done
     echo "Bundled with the Qt libraries (licence texts next to this file, <package>-copyright.txt):"
     printf '  %s\n' "${BUNDLED[@]}"
 } > "$DOC/licenses/bundled-libraries.txt"
+
+# No CRLF text in the packages: udev would not match a rule that ends its values in CR
+crlf="$(grep -rlI $'\r' "$APPDIR" || true)"
+[ -z "$crlf" ] || { echo "ERROR: CRLF line endings in:" >&2; echo "$crlf" >&2; exit 1; }
 
 # --- 4. AppImage -----------------------------------------------------------------------------
 echo "[4/5] AppImage"
