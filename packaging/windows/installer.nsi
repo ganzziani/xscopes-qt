@@ -11,8 +11,10 @@
 #   PAYLOAD      <staging dir>         core\ (exe, Qt DLLs, licences, ReadMe)
 #   OUTFILE      <installer.exe>       where to write the result
 # Optional defines:
-#   SCOPE        machine (default: Program Files, all users, asks for admin)
-#                user    (per-user install under %LOCALAPPDATA%\Programs, no admin)
+#   SCOPE        user    (per-user install under %LOCALAPPDATA%\Programs, no admin; what
+#                         build-installer.bat builds when it gets no options)
+#                machine (Program Files, all users, asks for admin; the release build)
+#                Not passed - makensis run by hand - it falls back to machine, below.
 #
 # The payload directory doubles as a portable build (unzip it and run xscope.exe): everything
 # the installer writes is either in the payload or the uninstaller that it generates itself.
@@ -225,7 +227,9 @@ Section "Start menu shortcuts" SecStartMenu
     !insertmacro MUI_STARTMENU_WRITE_END
 SectionEnd
 
-Section "Desktop shortcut" SecDesktop
+; /o: unticked in the components list. The Start menu entries stay ticked - the desktop
+; shortcut is the one people usually do not want. SectionIn 1 keeps it under "Full".
+Section /o "Desktop shortcut" SecDesktop
     SectionIn 1
     SetShellVarContext ${SHELL_CONTEXT}
     SetOutPath "$INSTDIR"

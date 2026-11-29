@@ -108,12 +108,13 @@ set(HEADER_SRC
     complex.h
     sniffer.h
     wavefile.h
+    awgwaveform.h
     customcolors.h
     customtheme.h
     serialportconnection.h
     bootloader.h
     filedownloader.h
-    markerpixmap.h)
+    helpers.h)
 set(CPP_SRC main.cpp
     qcustomplot.cpp
     libusbdevice.cpp
@@ -122,6 +123,7 @@ set(CPP_SRC main.cpp
     complex.cpp
     customcolors.cpp
     wavefile.cpp
+    awgwaveform.cpp
     customtheme.cpp
     serialportconnection.cpp
     bootloader.cpp

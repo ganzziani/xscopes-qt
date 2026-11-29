@@ -27,19 +27,33 @@ packaging\windows\build-installer.bat
 ```
 
 It builds the release executable out of tree, stages it with `windeployqt`, checks the files
-and packs `XScopes-Interface-<version>-win64-setup.exe` into `<build dir>\installer`. The build
-dir defaults to `%TEMP%\xscopes-qt-build\win64-release` (`XSCOPE_BUILD_DIR` changes it).
+and packs `XScopes-Interface-<version>-win64-setup.exe` into `windows\dist\` next to the script
+(git-ignored). The build dir, which stays out of the
+repository, defaults to `%TEMP%\xscopes-qt-build\win64-release` (`XSCOPE_BUILD_DIR` changes
+it); it is reused between runs, so a rebuild is incremental. `\clean` deletes it.
+
+Run with no options (a double click in Explorer does that) it builds the **per-user** installer,
+keeps its window open at the end so the result or the error can be read, and allows a dirty
+working tree - a test build. Any explicit invocation checks first that the tree is committed,
+because the source GitHub publishes for the release tag has to be the source of the binary.
+`/dirty` skips that check. The installer that ships to users is the all-users one: **pass
+`/machine` for a release.**
+
+No source archive is built: GitHub attaches "Source code (zip)" and "(tar.gz)" to the release
+tag itself, and `packaging/` is tracked, so that archive is the complete source the GPL asks for
+(see [licenses/README.md](../licenses/README.md)).
 
 | Option | Meaning |
 |---|---|
-| `/machine` | all users, into Program Files, needs admin rights (default) |
-| `/user` | current user only, into `%LOCALAPPDATA%\Programs`, no admin rights |
+| `/user` | current user only, into `%LOCALAPPDATA%\Programs`, no admin rights (default) |
+| `/machine` | all users, into Program Files, needs admin rights; the release build |
 | `/nobuild` | reuse the executable already built, only re-pack |
 | `/clean` | delete the build dir first |
-| `/out <dir>` | write the installer there |
+| `/out <dir>` | write the installer there (default `windows\dist`) |
 
 The staged `<build dir>\stage\core` folder is a complete portable build: zip it and it runs
-wherever it is unpacked.
+wherever it is unpacked. The final summary names the scope of the installer it wrote, and warns
+when that is not the `/machine` one.
 
 ### What it installs
 
@@ -49,9 +63,10 @@ wherever it is unpacked.
 * `ReadMe.txt` (the user's notes, [windows/ReadMe.txt](windows/ReadMe.txt)), `gpl.txt`,
   `licenses\` and the generated `licenses\Qt-third-party.txt`. See
   [licenses/README.md](../licenses/README.md); none of them is optional.
-* Optional Start menu entries (the app, the online manual as a `.url`, the uninstaller) and a
-  desktop shortcut. The manual itself is not shipped; `MANUAL_URL` in `installer.nsi` points to
-  the PDF on gabotronics.com.
+* Optional Start menu entries (the app, the online manual as a `.url`, the uninstaller), ticked
+  by default, and a desktop shortcut, which is **unticked** by default (`Section /o` in
+  `installer.nsi`). The manual itself is not shipped; `MANUAL_URL` points to the PDF on
+  gabotronics.com.
 * No USB driver. The firmware's MS OS descriptors make Windows bind WinUSB by itself; older
   firmware needs Zadig. Atmel's `libusb0` DFU driver is not shipped: libusb 1.0 cannot use it.
 

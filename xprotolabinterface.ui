@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>708</width>
-    <height>534</height>
+    <width>763</width>
+    <height>1476</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -119,7 +119,7 @@
              </widget>
             </item>
             <item>
-             <widget class="QLabel" name="labelCH1Scale">
+             <widget class="ShrinkableLabel" name="labelCH1Scale">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -179,7 +179,7 @@
              </widget>
             </item>
             <item>
-             <widget class="QLabel" name="labelCH2Scale">
+             <widget class="ShrinkableLabel" name="labelCH2Scale">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -239,7 +239,7 @@
              </widget>
             </item>
             <item>
-             <widget class="QLabel" name="labelCH3Scale">
+             <widget class="ShrinkableLabel" name="labelCH3Scale">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -299,7 +299,7 @@
              </widget>
             </item>
             <item>
-             <widget class="QLabel" name="labelCH4Scale">
+             <widget class="ShrinkableLabel" name="labelCH4Scale">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -335,7 +335,7 @@
            </layout>
           </item>
           <item>
-           <widget class="QLabel" name="labelTimeScale">
+           <widget class="ShrinkableLabel" name="labelTimeScale">
             <property name="minimumSize">
              <size>
               <width>0</width>
@@ -1804,7 +1804,7 @@ Window: the signal leaves a voltage range</string>
                      <bool>true</bool>
                     </property>
                     <property name="alignment">
-                     <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+                     <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
                     </property>
                     <property name="wordWrap">
                      <bool>true</bool>
@@ -1860,7 +1860,7 @@ Window: the signal leaves a voltage range</string>
                      <bool>true</bool>
                     </property>
                     <property name="alignment">
-                     <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+                     <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
                     </property>
                     <property name="wordWrap">
                      <bool>true</bool>
@@ -1959,623 +1959,6 @@ Window: the signal leaves a voltage range</string>
             </widget>
            </item>
           </layout>
-         </item>
-        </layout>
-       </widget>
-       <widget class="QWidget" name="tabMeter">
-        <attribute name="title">
-         <string>Meter</string>
-        </attribute>
-        <layout class="QHBoxLayout" name="horizontalLayout_25">
-         <item>
-          <widget class="QTabWidget" name="tabWidgetMeter">
-           <property name="currentIndex">
-            <number>0</number>
-           </property>
-           <widget class="QWidget" name="tabMeterVPP">
-            <attribute name="title">
-             <string>VPP</string>
-            </attribute>
-            <layout class="QVBoxLayout" name="verticalLayout_8">
-             <item>
-              <layout class="QVBoxLayout" name="verticalLayout_107">
-               <property name="spacing">
-                <number>6</number>
-               </property>
-               <item>
-                <widget class="QGroupBox" name="groupBoxVPPCH1">
-                 <property name="minimumSize">
-                  <size>
-                   <width>0</width>
-                   <height>120</height>
-                  </size>
-                 </property>
-                 <property name="title">
-                  <string>Channel 1</string>
-                 </property>
-                 <widget class="QLabel" name="labelVPPCH1">
-                  <property name="geometry">
-                   <rect>
-                    <x>10</x>
-                    <y>20</y>
-                    <width>431</width>
-                    <height>81</height>
-                   </rect>
-                  </property>
-                  <property name="font">
-                   <font>
-                    <pointsize>50</pointsize>
-                   </font>
-                  </property>
-                  <property name="text">
-                   <string> 0.000V</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignmentFlag::AlignCenter</set>
-                  </property>
-                 </widget>
-                </widget>
-               </item>
-               <item>
-                <widget class="QGroupBox" name="groupBoxVPPCH2">
-                 <property name="minimumSize">
-                  <size>
-                   <width>0</width>
-                   <height>120</height>
-                  </size>
-                 </property>
-                 <property name="title">
-                  <string>Channel 2</string>
-                 </property>
-                 <widget class="QLabel" name="labelVPPCH2">
-                  <property name="geometry">
-                   <rect>
-                    <x>10</x>
-                    <y>20</y>
-                    <width>431</width>
-                    <height>81</height>
-                   </rect>
-                  </property>
-                  <property name="font">
-                   <font>
-                    <pointsize>50</pointsize>
-                   </font>
-                  </property>
-                  <property name="text">
-                   <string> 0.000V</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignmentFlag::AlignCenter</set>
-                  </property>
-                 </widget>
-                </widget>
-               </item>
-              </layout>
-             </item>
-             <item>
-              <spacer name="verticalSpacer">
-               <property name="orientation">
-                <enum>Qt::Orientation::Vertical</enum>
-               </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>20</width>
-                 <height>40</height>
-                </size>
-               </property>
-              </spacer>
-             </item>
-            </layout>
-           </widget>
-           <widget class="QWidget" name="tabMeterVDC">
-            <attribute name="title">
-             <string>VDC</string>
-            </attribute>
-            <layout class="QVBoxLayout" name="verticalLayout_10">
-             <item>
-              <layout class="QVBoxLayout" name="verticalLayout_106">
-               <property name="spacing">
-                <number>6</number>
-               </property>
-               <item>
-                <widget class="QGroupBox" name="groupBoxVDCCH1">
-                 <property name="minimumSize">
-                  <size>
-                   <width>0</width>
-                   <height>120</height>
-                  </size>
-                 </property>
-                 <property name="title">
-                  <string>Channel 1</string>
-                 </property>
-                 <widget class="QLabel" name="labelVDCCH1">
-                  <property name="geometry">
-                   <rect>
-                    <x>10</x>
-                    <y>20</y>
-                    <width>431</width>
-                    <height>81</height>
-                   </rect>
-                  </property>
-                  <property name="font">
-                   <font>
-                    <pointsize>50</pointsize>
-                   </font>
-                  </property>
-                  <property name="text">
-                   <string> 0.000V</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignmentFlag::AlignCenter</set>
-                  </property>
-                 </widget>
-                </widget>
-               </item>
-               <item>
-                <widget class="QGroupBox" name="groupBoxVDCCH2">
-                 <property name="minimumSize">
-                  <size>
-                   <width>0</width>
-                   <height>120</height>
-                  </size>
-                 </property>
-                 <property name="title">
-                  <string>Channel 2</string>
-                 </property>
-                 <widget class="QLabel" name="labelVDCCH2">
-                  <property name="geometry">
-                   <rect>
-                    <x>10</x>
-                    <y>20</y>
-                    <width>431</width>
-                    <height>81</height>
-                   </rect>
-                  </property>
-                  <property name="font">
-                   <font>
-                    <pointsize>50</pointsize>
-                   </font>
-                  </property>
-                  <property name="text">
-                   <string> 0.000V</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignmentFlag::AlignCenter</set>
-                  </property>
-                 </widget>
-                </widget>
-               </item>
-              </layout>
-             </item>
-             <item>
-              <spacer name="verticalSpacer_2">
-               <property name="orientation">
-                <enum>Qt::Orientation::Vertical</enum>
-               </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>20</width>
-                 <height>944</height>
-                </size>
-               </property>
-              </spacer>
-             </item>
-            </layout>
-           </widget>
-           <widget class="QWidget" name="tabMeterFrequency">
-            <attribute name="title">
-             <string>Frequency Counter</string>
-            </attribute>
-            <layout class="QVBoxLayout" name="verticalLayout_4">
-             <item>
-              <layout class="QHBoxLayout" name="horizontalLayout_74">
-               <item>
-                <widget class="QGroupBox" name="groupBoxFrequencyCH1">
-                 <property name="title">
-                  <string>CH1</string>
-                 </property>
-                 <property name="alignment">
-                  <set>Qt::AlignmentFlag::AlignCenter</set>
-                 </property>
-                 <layout class="QVBoxLayout" name="verticalLayout_50" stretch="1">
-                  <item>
-                   <widget class="FittedLabel" name="labelFrequencyCH1">
-                    <property name="sizePolicy">
-                     <sizepolicy hsizetype="Ignored" vsizetype="Preferred">
-                      <horstretch>0</horstretch>
-                      <verstretch>0</verstretch>
-                     </sizepolicy>
-                    </property>
-                    <property name="font">
-                     <font>
-                      <pointsize>45</pointsize>
-                     </font>
-                    </property>
-                    <property name="text">
-                     <string>--</string>
-                    </property>
-                    <property name="alignment">
-                     <set>Qt::AlignmentFlag::AlignCenter</set>
-                    </property>
-                   </widget>
-                  </item>
-                 </layout>
-                </widget>
-               </item>
-               <item>
-                <widget class="QGroupBox" name="groupBoxFrequencyCH2">
-                 <property name="title">
-                  <string>CH2</string>
-                 </property>
-                 <property name="alignment">
-                  <set>Qt::AlignmentFlag::AlignCenter</set>
-                 </property>
-                 <layout class="QVBoxLayout" name="verticalLayout_39" stretch="1">
-                  <item>
-                   <widget class="FittedLabel" name="labelFrequencyCH2">
-                    <property name="sizePolicy">
-                     <sizepolicy hsizetype="Ignored" vsizetype="Preferred">
-                      <horstretch>0</horstretch>
-                      <verstretch>0</verstretch>
-                     </sizepolicy>
-                    </property>
-                    <property name="font">
-                     <font>
-                      <pointsize>45</pointsize>
-                     </font>
-                    </property>
-                    <property name="text">
-                     <string>--</string>
-                    </property>
-                    <property name="alignment">
-                     <set>Qt::AlignmentFlag::AlignCenter</set>
-                    </property>
-                   </widget>
-                  </item>
-                 </layout>
-                </widget>
-               </item>
-              </layout>
-             </item>
-             <item>
-              <widget class="QGroupBox" name="groupBoxCounter">
-               <property name="title">
-                <string/>
-               </property>
-               <layout class="QVBoxLayout" name="verticalLayout_108">
-                <property name="leftMargin">
-                 <number>2</number>
-                </property>
-                <property name="topMargin">
-                 <number>2</number>
-                </property>
-                <property name="rightMargin">
-                 <number>2</number>
-                </property>
-                <property name="bottomMargin">
-                 <number>4</number>
-                </property>
-                <item>
-                 <widget class="QGroupBox" name="groupBoxCounterSource">
-                  <property name="minimumSize">
-                   <size>
-                    <width>0</width>
-                    <height>20</height>
-                   </size>
-                  </property>
-                  <property name="title">
-                   <string>Source</string>
-                  </property>
-                  <layout class="QHBoxLayout" name="horizontalLayout_3">
-                   <item>
-                    <layout class="QVBoxLayout" name="verticalLayout_109">
-                     <item>
-                      <widget class="QLabel" name="labelCounterSourceEXT">
-                       <property name="text">
-                        <string>EXT</string>
-                       </property>
-                       <property name="alignment">
-                        <set>Qt::AlignmentFlag::AlignCenter</set>
-                       </property>
-                      </widget>
-                     </item>
-                     <item>
-                      <widget class="QRadioButton" name="radioButtonCounterSourceEXT">
-                       <property name="sizePolicy">
-                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                         <horstretch>0</horstretch>
-                         <verstretch>0</verstretch>
-                        </sizepolicy>
-                       </property>
-                       <property name="text">
-                        <string/>
-                       </property>
-                       <property name="checked">
-                        <bool>true</bool>
-                       </property>
-                      </widget>
-                     </item>
-                    </layout>
-                   </item>
-                   <item>
-                    <layout class="QVBoxLayout" name="verticalLayout_110">
-                     <item>
-                      <widget class="QLabel" name="labelCounterSource7">
-                       <property name="text">
-                        <string>7</string>
-                       </property>
-                       <property name="alignment">
-                        <set>Qt::AlignmentFlag::AlignCenter</set>
-                       </property>
-                      </widget>
-                     </item>
-                     <item>
-                      <widget class="QRadioButton" name="radioButtonCounterSource7">
-                       <property name="sizePolicy">
-                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                         <horstretch>0</horstretch>
-                         <verstretch>0</verstretch>
-                        </sizepolicy>
-                       </property>
-                       <property name="text">
-                        <string/>
-                       </property>
-                      </widget>
-                     </item>
-                    </layout>
-                   </item>
-                   <item>
-                    <layout class="QVBoxLayout" name="verticalLayout_111">
-                     <item>
-                      <widget class="QLabel" name="labelCounterSource6">
-                       <property name="text">
-                        <string>6</string>
-                       </property>
-                       <property name="alignment">
-                        <set>Qt::AlignmentFlag::AlignCenter</set>
-                       </property>
-                      </widget>
-                     </item>
-                     <item>
-                      <widget class="QRadioButton" name="radioButtonCounterSource6">
-                       <property name="sizePolicy">
-                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                         <horstretch>0</horstretch>
-                         <verstretch>0</verstretch>
-                        </sizepolicy>
-                       </property>
-                       <property name="text">
-                        <string/>
-                       </property>
-                      </widget>
-                     </item>
-                    </layout>
-                   </item>
-                   <item>
-                    <layout class="QVBoxLayout" name="verticalLayout_112">
-                     <item>
-                      <widget class="QLabel" name="labelCounterSource5">
-                       <property name="text">
-                        <string>5</string>
-                       </property>
-                       <property name="alignment">
-                        <set>Qt::AlignmentFlag::AlignCenter</set>
-                       </property>
-                      </widget>
-                     </item>
-                     <item>
-                      <widget class="QRadioButton" name="radioButtonCounterSource5">
-                       <property name="sizePolicy">
-                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                         <horstretch>0</horstretch>
-                         <verstretch>0</verstretch>
-                        </sizepolicy>
-                       </property>
-                       <property name="text">
-                        <string/>
-                       </property>
-                      </widget>
-                     </item>
-                    </layout>
-                   </item>
-                   <item>
-                    <layout class="QVBoxLayout" name="verticalLayout_113">
-                     <item>
-                      <widget class="QLabel" name="labelCounterSource4">
-                       <property name="text">
-                        <string>4</string>
-                       </property>
-                       <property name="alignment">
-                        <set>Qt::AlignmentFlag::AlignCenter</set>
-                       </property>
-                      </widget>
-                     </item>
-                     <item>
-                      <widget class="QRadioButton" name="radioButtonCounterSource4">
-                       <property name="sizePolicy">
-                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                         <horstretch>0</horstretch>
-                         <verstretch>0</verstretch>
-                        </sizepolicy>
-                       </property>
-                       <property name="text">
-                        <string/>
-                       </property>
-                      </widget>
-                     </item>
-                    </layout>
-                   </item>
-                   <item>
-                    <layout class="QVBoxLayout" name="verticalLayout_114">
-                     <item>
-                      <widget class="QLabel" name="labelCounterSource3">
-                       <property name="text">
-                        <string>3</string>
-                       </property>
-                       <property name="alignment">
-                        <set>Qt::AlignmentFlag::AlignCenter</set>
-                       </property>
-                      </widget>
-                     </item>
-                     <item>
-                      <widget class="QRadioButton" name="radioButtonCounterSource3">
-                       <property name="sizePolicy">
-                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                         <horstretch>0</horstretch>
-                         <verstretch>0</verstretch>
-                        </sizepolicy>
-                       </property>
-                       <property name="text">
-                        <string/>
-                       </property>
-                      </widget>
-                     </item>
-                    </layout>
-                   </item>
-                   <item>
-                    <layout class="QVBoxLayout" name="verticalLayout_115">
-                     <item>
-                      <widget class="QLabel" name="labelCounterSource2">
-                       <property name="text">
-                        <string>2</string>
-                       </property>
-                       <property name="alignment">
-                        <set>Qt::AlignmentFlag::AlignCenter</set>
-                       </property>
-                      </widget>
-                     </item>
-                     <item>
-                      <widget class="QRadioButton" name="radioButtonCounterSource2">
-                       <property name="sizePolicy">
-                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                         <horstretch>0</horstretch>
-                         <verstretch>0</verstretch>
-                        </sizepolicy>
-                       </property>
-                       <property name="text">
-                        <string/>
-                       </property>
-                      </widget>
-                     </item>
-                    </layout>
-                   </item>
-                   <item>
-                    <layout class="QVBoxLayout" name="verticalLayout_116">
-                     <item>
-                      <widget class="QLabel" name="labelCounterSource1">
-                       <property name="text">
-                        <string>1</string>
-                       </property>
-                       <property name="alignment">
-                        <set>Qt::AlignmentFlag::AlignCenter</set>
-                       </property>
-                      </widget>
-                     </item>
-                     <item>
-                      <widget class="QRadioButton" name="radioButtonCounterSource1">
-                       <property name="sizePolicy">
-                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                         <horstretch>0</horstretch>
-                         <verstretch>0</verstretch>
-                        </sizepolicy>
-                       </property>
-                       <property name="text">
-                        <string/>
-                       </property>
-                      </widget>
-                     </item>
-                    </layout>
-                   </item>
-                   <item>
-                    <layout class="QVBoxLayout" name="verticalLayout_117">
-                     <item>
-                      <widget class="QLabel" name="labelCounterSource0">
-                       <property name="text">
-                        <string>0</string>
-                       </property>
-                       <property name="alignment">
-                        <set>Qt::AlignmentFlag::AlignCenter</set>
-                       </property>
-                      </widget>
-                     </item>
-                     <item>
-                      <widget class="QRadioButton" name="radioButtonCounterSource0">
-                       <property name="sizePolicy">
-                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                         <horstretch>0</horstretch>
-                         <verstretch>0</verstretch>
-                        </sizepolicy>
-                       </property>
-                       <property name="text">
-                        <string/>
-                       </property>
-                      </widget>
-                     </item>
-                    </layout>
-                   </item>
-                  </layout>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QLabel" name="labelCounterValue">
-                  <property name="font">
-                   <font>
-                    <pointsize>45</pointsize>
-                   </font>
-                  </property>
-                  <property name="text">
-                   <string>00000.000kHz</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignmentFlag::AlignCenter</set>
-                  </property>
-                 </widget>
-                </item>
-               </layout>
-              </widget>
-             </item>
-             <item>
-              <widget class="QGroupBox" name="groupBoxCounterType">
-               <property name="title">
-                <string>Type</string>
-               </property>
-               <layout class="QHBoxLayout" name="horizontalLayout_5">
-                <item>
-                 <widget class="QRadioButton" name="radioButtonCounterFrequency">
-                  <property name="text">
-                   <string>Measure Frequency</string>
-                  </property>
-                  <property name="checked">
-                   <bool>true</bool>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QRadioButton" name="radioButtonCounterPulses">
-                  <property name="text">
-                   <string>Count Pulses</string>
-                  </property>
-                 </widget>
-                </item>
-               </layout>
-              </widget>
-             </item>
-             <item>
-              <spacer name="verticalSpacer_4">
-               <property name="orientation">
-                <enum>Qt::Orientation::Vertical</enum>
-               </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>20</width>
-                 <height>40</height>
-                </size>
-               </property>
-              </spacer>
-             </item>
-            </layout>
-           </widget>
-          </widget>
          </item>
         </layout>
        </widget>
@@ -2756,6 +2139,9 @@ Window: the signal leaves a voltage range</string>
                <horstretch>0</horstretch>
                <verstretch>0</verstretch>
               </sizepolicy>
+             </property>
+             <property name="toolTip">
+              <string>One cycle of the selected waveform: 256 integers in the range [-127, 127]. Edit them to create a new one, then Save as Custom.</string>
              </property>
              <property name="tabStopWidth" stdset="0">
               <number>80</number>
@@ -3453,6 +2839,623 @@ Frequency</string>
              </layout>
             </item>
            </layout>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+       <widget class="QWidget" name="tabMeter">
+        <attribute name="title">
+         <string>Meter</string>
+        </attribute>
+        <layout class="QHBoxLayout" name="horizontalLayout_25">
+         <item>
+          <widget class="QTabWidget" name="tabWidgetMeter">
+           <property name="currentIndex">
+            <number>0</number>
+           </property>
+           <widget class="QWidget" name="tabMeterVPP">
+            <attribute name="title">
+             <string>VPP</string>
+            </attribute>
+            <layout class="QVBoxLayout" name="verticalLayout_8">
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_107">
+               <property name="spacing">
+                <number>6</number>
+               </property>
+               <item>
+                <widget class="QGroupBox" name="groupBoxVPPCH1">
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>120</height>
+                  </size>
+                 </property>
+                 <property name="title">
+                  <string>Channel 1</string>
+                 </property>
+                 <widget class="QLabel" name="labelVPPCH1">
+                  <property name="geometry">
+                   <rect>
+                    <x>10</x>
+                    <y>20</y>
+                    <width>431</width>
+                    <height>81</height>
+                   </rect>
+                  </property>
+                  <property name="font">
+                   <font>
+                    <pointsize>50</pointsize>
+                   </font>
+                  </property>
+                  <property name="text">
+                   <string> 0.000V</string>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                 </widget>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBoxVPPCH2">
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>120</height>
+                  </size>
+                 </property>
+                 <property name="title">
+                  <string>Channel 2</string>
+                 </property>
+                 <widget class="QLabel" name="labelVPPCH2">
+                  <property name="geometry">
+                   <rect>
+                    <x>10</x>
+                    <y>20</y>
+                    <width>431</width>
+                    <height>81</height>
+                   </rect>
+                  </property>
+                  <property name="font">
+                   <font>
+                    <pointsize>50</pointsize>
+                   </font>
+                  </property>
+                  <property name="text">
+                   <string> 0.000V</string>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                 </widget>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <spacer name="verticalSpacer">
+               <property name="orientation">
+                <enum>Qt::Orientation::Vertical</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>20</width>
+                 <height>40</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </widget>
+           <widget class="QWidget" name="tabMeterVDC">
+            <attribute name="title">
+             <string>VDC</string>
+            </attribute>
+            <layout class="QVBoxLayout" name="verticalLayout_10">
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_106">
+               <property name="spacing">
+                <number>6</number>
+               </property>
+               <item>
+                <widget class="QGroupBox" name="groupBoxVDCCH1">
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>120</height>
+                  </size>
+                 </property>
+                 <property name="title">
+                  <string>Channel 1</string>
+                 </property>
+                 <widget class="QLabel" name="labelVDCCH1">
+                  <property name="geometry">
+                   <rect>
+                    <x>10</x>
+                    <y>20</y>
+                    <width>431</width>
+                    <height>81</height>
+                   </rect>
+                  </property>
+                  <property name="font">
+                   <font>
+                    <pointsize>50</pointsize>
+                   </font>
+                  </property>
+                  <property name="text">
+                   <string> 0.000V</string>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                 </widget>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBoxVDCCH2">
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>120</height>
+                  </size>
+                 </property>
+                 <property name="title">
+                  <string>Channel 2</string>
+                 </property>
+                 <widget class="QLabel" name="labelVDCCH2">
+                  <property name="geometry">
+                   <rect>
+                    <x>10</x>
+                    <y>20</y>
+                    <width>431</width>
+                    <height>81</height>
+                   </rect>
+                  </property>
+                  <property name="font">
+                   <font>
+                    <pointsize>50</pointsize>
+                   </font>
+                  </property>
+                  <property name="text">
+                   <string> 0.000V</string>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                 </widget>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <spacer name="verticalSpacer_2">
+               <property name="orientation">
+                <enum>Qt::Orientation::Vertical</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>20</width>
+                 <height>944</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </widget>
+           <widget class="QWidget" name="tabMeterFrequency">
+            <attribute name="title">
+             <string>Frequency Counter</string>
+            </attribute>
+            <layout class="QVBoxLayout" name="verticalLayout_4">
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_74">
+               <item>
+                <widget class="QGroupBox" name="groupBoxFrequencyCH1">
+                 <property name="title">
+                  <string>CH1</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignCenter</set>
+                 </property>
+                 <layout class="QVBoxLayout" name="verticalLayout_50" stretch="1">
+                  <item>
+                   <widget class="FittedLabel" name="labelFrequencyCH1">
+                    <property name="sizePolicy">
+                     <sizepolicy hsizetype="Ignored" vsizetype="Preferred">
+                      <horstretch>0</horstretch>
+                      <verstretch>0</verstretch>
+                     </sizepolicy>
+                    </property>
+                    <property name="font">
+                     <font>
+                      <pointsize>45</pointsize>
+                     </font>
+                    </property>
+                    <property name="text">
+                     <string>--</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignmentFlag::AlignCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBoxFrequencyCH2">
+                 <property name="title">
+                  <string>CH2</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignCenter</set>
+                 </property>
+                 <layout class="QVBoxLayout" name="verticalLayout_39" stretch="1">
+                  <item>
+                   <widget class="FittedLabel" name="labelFrequencyCH2">
+                    <property name="sizePolicy">
+                     <sizepolicy hsizetype="Ignored" vsizetype="Preferred">
+                      <horstretch>0</horstretch>
+                      <verstretch>0</verstretch>
+                     </sizepolicy>
+                    </property>
+                    <property name="font">
+                     <font>
+                      <pointsize>45</pointsize>
+                     </font>
+                    </property>
+                    <property name="text">
+                     <string>--</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignmentFlag::AlignCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <widget class="QGroupBox" name="groupBoxCounter">
+               <property name="title">
+                <string/>
+               </property>
+               <layout class="QVBoxLayout" name="verticalLayout_108">
+                <property name="leftMargin">
+                 <number>2</number>
+                </property>
+                <property name="topMargin">
+                 <number>2</number>
+                </property>
+                <property name="rightMargin">
+                 <number>2</number>
+                </property>
+                <property name="bottomMargin">
+                 <number>4</number>
+                </property>
+                <item>
+                 <widget class="QGroupBox" name="groupBoxCounterSource">
+                  <property name="minimumSize">
+                   <size>
+                    <width>0</width>
+                    <height>20</height>
+                   </size>
+                  </property>
+                  <property name="title">
+                   <string>Source</string>
+                  </property>
+                  <layout class="QHBoxLayout" name="horizontalLayout_3">
+                   <item>
+                    <layout class="QVBoxLayout" name="verticalLayout_109">
+                     <item>
+                      <widget class="QLabel" name="labelCounterSourceEXT">
+                       <property name="text">
+                        <string>EXT</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignmentFlag::AlignCenter</set>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QRadioButton" name="radioButtonCounterSourceEXT">
+                       <property name="sizePolicy">
+                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                         <horstretch>0</horstretch>
+                         <verstretch>0</verstretch>
+                        </sizepolicy>
+                       </property>
+                       <property name="text">
+                        <string/>
+                       </property>
+                       <property name="checked">
+                        <bool>true</bool>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
+                   </item>
+                   <item>
+                    <layout class="QVBoxLayout" name="verticalLayout_110">
+                     <item>
+                      <widget class="QLabel" name="labelCounterSource7">
+                       <property name="text">
+                        <string>7</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignmentFlag::AlignCenter</set>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QRadioButton" name="radioButtonCounterSource7">
+                       <property name="sizePolicy">
+                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                         <horstretch>0</horstretch>
+                         <verstretch>0</verstretch>
+                        </sizepolicy>
+                       </property>
+                       <property name="text">
+                        <string/>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
+                   </item>
+                   <item>
+                    <layout class="QVBoxLayout" name="verticalLayout_111">
+                     <item>
+                      <widget class="QLabel" name="labelCounterSource6">
+                       <property name="text">
+                        <string>6</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignmentFlag::AlignCenter</set>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QRadioButton" name="radioButtonCounterSource6">
+                       <property name="sizePolicy">
+                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                         <horstretch>0</horstretch>
+                         <verstretch>0</verstretch>
+                        </sizepolicy>
+                       </property>
+                       <property name="text">
+                        <string/>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
+                   </item>
+                   <item>
+                    <layout class="QVBoxLayout" name="verticalLayout_112">
+                     <item>
+                      <widget class="QLabel" name="labelCounterSource5">
+                       <property name="text">
+                        <string>5</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignmentFlag::AlignCenter</set>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QRadioButton" name="radioButtonCounterSource5">
+                       <property name="sizePolicy">
+                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                         <horstretch>0</horstretch>
+                         <verstretch>0</verstretch>
+                        </sizepolicy>
+                       </property>
+                       <property name="text">
+                        <string/>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
+                   </item>
+                   <item>
+                    <layout class="QVBoxLayout" name="verticalLayout_113">
+                     <item>
+                      <widget class="QLabel" name="labelCounterSource4">
+                       <property name="text">
+                        <string>4</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignmentFlag::AlignCenter</set>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QRadioButton" name="radioButtonCounterSource4">
+                       <property name="sizePolicy">
+                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                         <horstretch>0</horstretch>
+                         <verstretch>0</verstretch>
+                        </sizepolicy>
+                       </property>
+                       <property name="text">
+                        <string/>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
+                   </item>
+                   <item>
+                    <layout class="QVBoxLayout" name="verticalLayout_114">
+                     <item>
+                      <widget class="QLabel" name="labelCounterSource3">
+                       <property name="text">
+                        <string>3</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignmentFlag::AlignCenter</set>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QRadioButton" name="radioButtonCounterSource3">
+                       <property name="sizePolicy">
+                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                         <horstretch>0</horstretch>
+                         <verstretch>0</verstretch>
+                        </sizepolicy>
+                       </property>
+                       <property name="text">
+                        <string/>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
+                   </item>
+                   <item>
+                    <layout class="QVBoxLayout" name="verticalLayout_115">
+                     <item>
+                      <widget class="QLabel" name="labelCounterSource2">
+                       <property name="text">
+                        <string>2</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignmentFlag::AlignCenter</set>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QRadioButton" name="radioButtonCounterSource2">
+                       <property name="sizePolicy">
+                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                         <horstretch>0</horstretch>
+                         <verstretch>0</verstretch>
+                        </sizepolicy>
+                       </property>
+                       <property name="text">
+                        <string/>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
+                   </item>
+                   <item>
+                    <layout class="QVBoxLayout" name="verticalLayout_116">
+                     <item>
+                      <widget class="QLabel" name="labelCounterSource1">
+                       <property name="text">
+                        <string>1</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignmentFlag::AlignCenter</set>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QRadioButton" name="radioButtonCounterSource1">
+                       <property name="sizePolicy">
+                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                         <horstretch>0</horstretch>
+                         <verstretch>0</verstretch>
+                        </sizepolicy>
+                       </property>
+                       <property name="text">
+                        <string/>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
+                   </item>
+                   <item>
+                    <layout class="QVBoxLayout" name="verticalLayout_117">
+                     <item>
+                      <widget class="QLabel" name="labelCounterSource0">
+                       <property name="text">
+                        <string>0</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignmentFlag::AlignCenter</set>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QRadioButton" name="radioButtonCounterSource0">
+                       <property name="sizePolicy">
+                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                         <horstretch>0</horstretch>
+                         <verstretch>0</verstretch>
+                        </sizepolicy>
+                       </property>
+                       <property name="text">
+                        <string/>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
+                   </item>
+                  </layout>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="labelCounterValue">
+                  <property name="font">
+                   <font>
+                    <pointsize>45</pointsize>
+                   </font>
+                  </property>
+                  <property name="text">
+                   <string>00000.000kHz</string>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <widget class="QGroupBox" name="groupBoxCounterType">
+               <property name="title">
+                <string>Type</string>
+               </property>
+               <layout class="QHBoxLayout" name="horizontalLayout_5">
+                <item>
+                 <widget class="QRadioButton" name="radioButtonCounterFrequency">
+                  <property name="text">
+                   <string>Measure Frequency</string>
+                  </property>
+                  <property name="checked">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QRadioButton" name="radioButtonCounterPulses">
+                  <property name="text">
+                   <string>Count Pulses</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <spacer name="verticalSpacer_4">
+               <property name="orientation">
+                <enum>Qt::Orientation::Vertical</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>20</width>
+                 <height>40</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </widget>
           </widget>
          </item>
         </layout>
@@ -4502,7 +4505,7 @@ Frequency</string>
                   <item>
                    <widget class="QLabel" name="labelTheme">
                     <property name="text">
-                     <string>Theme</string>
+                     <string>Theme:</string>
                     </property>
                     <property name="scaledContents">
                      <bool>true</bool>
@@ -4544,7 +4547,7 @@ Frequency</string>
                   <item>
                    <widget class="QLabel" name="labelGrid">
                     <property name="text">
-                     <string>Grid</string>
+                     <string>Grid:</string>
                     </property>
                     <property name="scaledContents">
                      <bool>true</bool>
@@ -4594,124 +4597,28 @@ Frequency</string>
           </widget>
          </item>
          <item>
-          <widget class="QGroupBox" name="groupBoxConnection">
-           <property name="title">
-            <string>Connection</string>
-           </property>
-           <layout class="QHBoxLayout" name="horizontalLayout_57" stretch="0,1,1">
-            <property name="spacing">
-             <number>4</number>
-            </property>
-            <property name="leftMargin">
-             <number>4</number>
-            </property>
-            <property name="topMargin">
-             <number>0</number>
-            </property>
-            <property name="rightMargin">
-             <number>4</number>
-            </property>
-            <property name="bottomMargin">
-             <number>0</number>
-            </property>
-            <item>
-             <layout class="QVBoxLayout" name="verticalLayout_89">
-              <property name="spacing">
-               <number>2</number>
-              </property>
-              <item>
-               <widget class="QLabel" name="labelConnectionInfo">
-                <property name="text">
-                 <string/>
-                </property>
-                <property name="alignment">
-                 <set>Qt::AlignmentFlag::AlignCenter</set>
-                </property>
-                <property name="wordWrap">
-                 <bool>true</bool>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QPushButton" name="pushButtonConnect">
-                <property name="text">
-                 <string>Connect</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QPushButton" name="pushButtonRescan">
-                <property name="text">
-                 <string>Re-scan</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QRadioButton" name="radioButtonSerialPort">
-                <property name="enabled">
-                 <bool>true</bool>
-                </property>
-                <property name="text">
-                 <string>Serial port</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QRadioButton" name="radioButtonUSB">
-                <property name="text">
-                 <string>Usb</string>
-                </property>
-                <property name="checked">
-                 <bool>true</bool>
-                </property>
-               </widget>
-              </item>
-             </layout>
-            </item>
-            <item>
-             <layout class="QVBoxLayout" name="verticalLayout_88">
+          <layout class="QHBoxLayout" name="horizontalLayout_18" stretch="1,0">
+           <item>
+            <widget class="QGroupBox" name="groupBoxConnection">
+             <property name="title">
+              <string>Connection</string>
+             </property>
+             <layout class="QVBoxLayout" name="verticalLayout_6" stretch="0,0,0,0,0,0,0">
               <property name="spacing">
                <number>4</number>
               </property>
-              <item>
-               <layout class="QHBoxLayout" name="horizontalLayout_88">
-                <property name="spacing">
-                 <number>10</number>
-                </property>
-                <item>
-                 <widget class="QLabel" name="labelCOMPort">
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                    <horstretch>0</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
-                  </property>
-                  <property name="text">
-                   <string>COM Port</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QComboBox" name="comboBoxCOMPort">
-                  <property name="enabled">
-                   <bool>false</bool>
-                  </property>
-                  <property name="minimumSize">
-                   <size>
-                    <width>150</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>150</width>
-                    <height>16777215</height>
-                   </size>
-                  </property>
-                 </widget>
-                </item>
-               </layout>
-              </item>
+              <property name="leftMargin">
+               <number>4</number>
+              </property>
+              <property name="topMargin">
+               <number>2</number>
+              </property>
+              <property name="rightMargin">
+               <number>4</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
               <item>
                <layout class="QHBoxLayout" name="horizontalLayout_89" stretch="0,0">
                 <property name="spacing">
@@ -4763,9 +4670,97 @@ Frequency</string>
                 </item>
                </layout>
               </item>
+              <item>
+               <widget class="QLabel" name="labelConnectionInfo">
+                <property name="text">
+                 <string/>
+                </property>
+                <property name="alignment">
+                 <set>Qt::AlignmentFlag::AlignCenter</set>
+                </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_88" stretch="0,1">
+                <property name="spacing">
+                 <number>2</number>
+                </property>
+                <property name="rightMargin">
+                 <number>0</number>
+                </property>
+                <item>
+                 <widget class="QLabel" name="labelCOMPort">
+                  <property name="sizePolicy">
+                   <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+                    <horstretch>0</horstretch>
+                    <verstretch>0</verstretch>
+                   </sizepolicy>
+                  </property>
+                  <property name="text">
+                   <string>COM Port:</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QComboBox" name="comboBoxCOMPort">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>150</width>
+                    <height>16777215</height>
+                   </size>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <widget class="QPushButton" name="pushButtonConnect">
+                <property name="text">
+                 <string>Connect</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="pushButtonRescan">
+                <property name="text">
+                 <string>Re-scan</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QRadioButton" name="radioButtonSerialPort">
+                <property name="enabled">
+                 <bool>true</bool>
+                </property>
+                <property name="text">
+                 <string>Serial port</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QRadioButton" name="radioButtonUSB">
+                <property name="text">
+                 <string>Usb</string>
+                </property>
+                <property name="checked">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
              </layout>
-            </item>
-            <item>
+            </widget>
+           </item>
+           <item>
+            <widget class="QGroupBox" name="groupBox">
+             <property name="title">
+              <string>Device Screenshot</string>
+             </property>
              <layout class="QVBoxLayout" name="verticalLayout_95">
               <property name="spacing">
                <number>4</number>
@@ -4789,14 +4784,14 @@ Frequency</string>
               <item>
                <widget class="QPushButton" name="pushButtonDeviceScreenshot">
                 <property name="text">
-                 <string>Display Screenshot</string>
+                 <string>Capture Screenshot</string>
                 </property>
                </widget>
               </item>
              </layout>
-            </item>
-           </layout>
-          </widget>
+            </widget>
+           </item>
+          </layout>
          </item>
          <item>
           <widget class="QGroupBox" name="groupBoxFirmware">
@@ -4822,7 +4817,7 @@ Frequency</string>
             <item>
              <layout class="QHBoxLayout" name="horizontalLayout_93">
               <property name="spacing">
-               <number>6</number>
+               <number>4</number>
               </property>
               <item>
                <layout class="QHBoxLayout" name="horizontalLayout_91">
@@ -4863,7 +4858,7 @@ Frequency</string>
               <item>
                <layout class="QHBoxLayout" name="horizontalLayout_92">
                 <property name="spacing">
-                 <number>0</number>
+                 <number>4</number>
                 </property>
                 <property name="sizeConstraint">
                  <enum>QLayout::SizeConstraint::SetNoConstraint</enum>
@@ -5015,11 +5010,11 @@ Frequency</string>
          <item>
           <layout class="QHBoxLayout" name="horizontalLayout_26">
            <item>
-            <widget class="QLabel" name="labelAboutWatchImage">
+            <widget class="ScaledPixmapLabel" name="labelAboutWatchImage">
              <property name="maximumSize">
               <size>
-               <width>100</width>
-               <height>16777215</height>
+               <width>16777215</width>
+               <height>160</height>
               </size>
              </property>
              <property name="text">
@@ -5062,18 +5057,18 @@ Frequency</string>
          <item>
           <layout class="QHBoxLayout" name="horizontalLayout_78">
            <item>
-            <widget class="QLabel" name="labelAboutXprotolabImage">
+            <widget class="ScaledPixmapLabel" name="labelAboutXprotolabImage">
              <property name="maximumSize">
               <size>
-               <width>100</width>
-               <height>16777215</height>
+               <width>16777215</width>
+               <height>101</height>
               </size>
              </property>
              <property name="text">
               <string/>
              </property>
              <property name="pixmap">
-              <pixmap resource="xprotolabinterface.qrc">:/Bitmaps/Bitmaps/xprotolab.png</pixmap>
+              <pixmap resource="xprotolabinterface.qrc">:/Bitmaps/Bitmaps/xprotolab.jpg</pixmap>
              </property>
              <property name="alignment">
               <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -5109,18 +5104,18 @@ Frequency</string>
          <item>
           <layout class="QHBoxLayout" name="horizontalLayout_85">
            <item>
-            <widget class="QLabel" name="labelAboutXprotolabPortableImage">
+            <widget class="ScaledPixmapLabel" name="labelAboutXprotolabPortableImage">
              <property name="maximumSize">
               <size>
-               <width>100</width>
-               <height>16777215</height>
+               <width>16777215</width>
+               <height>183</height>
               </size>
              </property>
              <property name="text">
               <string/>
              </property>
              <property name="pixmap">
-              <pixmap resource="xprotolabinterface.qrc">:/Bitmaps/Bitmaps/xprotolab-portable.png</pixmap>
+              <pixmap resource="xprotolabinterface.qrc">:/Bitmaps/Bitmaps/xprotolab-portable.jpg</pixmap>
              </property>
              <property name="alignment">
               <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -5156,18 +5151,18 @@ Frequency</string>
          <item>
           <layout class="QHBoxLayout" name="horizontalLayout_87">
            <item>
-            <widget class="QLabel" name="labelAboutXminilabImage">
+            <widget class="ScaledPixmapLabel" name="labelAboutXminilabImage">
              <property name="maximumSize">
               <size>
-               <width>100</width>
-               <height>16777215</height>
+               <width>16777215</width>
+               <height>175</height>
               </size>
              </property>
              <property name="text">
               <string/>
              </property>
              <property name="pixmap">
-              <pixmap resource="xprotolabinterface.qrc">:/Bitmaps/Bitmaps/xminilab.png</pixmap>
+              <pixmap resource="xprotolabinterface.qrc">:/Bitmaps/Bitmaps/xminilab.jpg</pixmap>
              </property>
              <property name="alignment">
               <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -5203,18 +5198,18 @@ Frequency</string>
          <item>
           <layout class="QHBoxLayout" name="horizontalLayout_97">
            <item>
-            <widget class="QLabel" name="labelAboutXminilabPortableImage">
+            <widget class="ScaledPixmapLabel" name="labelAboutXminilabPortableImage">
              <property name="maximumSize">
               <size>
-               <width>100</width>
-               <height>16777215</height>
+               <width>16777215</width>
+               <height>222</height>
               </size>
              </property>
              <property name="text">
               <string/>
              </property>
              <property name="pixmap">
-              <pixmap resource="xprotolabinterface.qrc">:/Bitmaps/Bitmaps/xminilab-portable.png</pixmap>
+              <pixmap resource="xprotolabinterface.qrc">:/Bitmaps/Bitmaps/xminilab-portable.jpg</pixmap>
              </property>
              <property name="alignment">
               <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -5250,18 +5245,18 @@ Frequency</string>
          <item>
           <layout class="QHBoxLayout" name="horizontalLayout_59">
            <item>
-            <widget class="QLabel" name="labelAboutXprotolabPlainImage">
+            <widget class="ScaledPixmapLabel" name="labelAboutXprotolabPlainImage">
              <property name="maximumSize">
               <size>
-               <width>100</width>
-               <height>16777215</height>
+               <width>16777215</width>
+               <height>101</height>
               </size>
              </property>
              <property name="text">
               <string/>
              </property>
              <property name="pixmap">
-              <pixmap resource="xprotolabinterface.qrc">:/Bitmaps/Bitmaps/xprotolab-plain.png</pixmap>
+              <pixmap resource="xprotolabinterface.qrc">:/Bitmaps/Bitmaps/xprotolab-plain.jpg</pixmap>
              </property>
              <property name="alignment">
               <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -5347,7 +5342,17 @@ Frequency</string>
   <customwidget>
    <class>FittedLabel</class>
    <extends>QLabel</extends>
-   <header>fittedlabel.h</header>
+   <header>helpers.h</header>
+  </customwidget>
+  <customwidget>
+   <class>ScaledPixmapLabel</class>
+   <extends>QLabel</extends>
+   <header>helpers.h</header>
+  </customwidget>
+  <customwidget>
+   <class>ShrinkableLabel</class>
+   <extends>QLabel</extends>
+   <header>helpers.h</header>
   </customwidget>
  </customwidgets>
  <resources>

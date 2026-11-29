@@ -1,5 +1,6 @@
 #include "xprotolabinterface.h"
 #include "ui_xprotolabinterface.h"
+#include "awgwaveform.h"
 #include <QActionGroup>
 #include <QScopeGuard>
 #include <QStandardItemModel>
@@ -148,6 +149,23 @@ XprotolabInterface::XprotolabInterface(QWidget *parent) :
         ui->comboBoxTheme->setCurrentIndex(m_appliedTheme);
     });
     setupValues();
+    // The AWG's waveform buttons: whichever one turns on - clicked, or checked by the
+    // device's M 37 read-back - shows that waveform's samples in textEditAWGCSV, as an
+    // example of the data a custom waveform is made of (see showWaveformCSV()).
+    QRadioButton *const waveButtons[] = {ui->radioButtonAWGNoise, ui->radioButtonAWGSine,
+                                         ui->radioButtonAWGSquare, ui->radioButtonAWGTriangle,
+                                         ui->radioButtonAWGExpo, ui->radioButtonAWGCustom};
+    for(int type = 0; type < 6; type++)     // the order is M 37's waveform types
+        connect(waveButtons[type], &QRadioButton::toggled, this, [this, type](bool checked) {
+            if(checked)
+                showWaveformCSV(type);
+        });
+    // What is typed or opened into the box is the custom waveform's data: selecting Custom
+    // brings it back after an example replaced it.
+    connect(ui->textEditAWGCSV, &QTextEdit::textChanged, this, [this]() {
+        if(!m_awgFillingCSV)
+            m_awgCustomCSV = ui->textEditAWGCSV->toPlainText();
+    });
     setupAboutTab();
     setupGrid(ui->customPlot);
     connect(ui->customPlot, SIGNAL(mouseMove(QMouseEvent *)), this, SLOT(moveCursor(QMouseEvent *)));
@@ -204,6 +222,7 @@ XprotolabInterface::XprotolabInterface(QWidget *parent) :
     ui->labelDeviceScreenshot->setToolTip(tr("Right click to save the screenshot"));
     connect(ui->labelDeviceScreenshot, SIGNAL(customContextMenuRequested(const QPoint &)),
             this, SLOT(displayBmpContextMenu(const QPoint &)));
+
 }
 
 XprotolabInterface::~XprotolabInterface() {
@@ -2066,6 +2085,9 @@ void XprotolabInterface::disconnectDevice(bool mode) {
         usbDevice.serial.clearPort();
     }
     usbDevice.reset();
+    // No device, no sniffer: the plot is the scope's again (the parameter of this function is
+    // the way of connecting, the sniffer's state is the member)
+    showSnifferRunning(false);
     // The next device starts with its own frame counter: draw its first frame
     m_shownFrame = -1;
     m_shownIndex = -1;
@@ -2271,11 +2293,7 @@ void XprotolabInterface::readDeviceSettings() {
     data = usbDevice.inBuffer[11];
     logToFile("GPIOB MStatus: " + QString::number(data));
     const bool sniffing = (data & (byte)(1 << 3)) != 0;     // gosniffer
-    ui->pushButtonSnifferStart->setText(sniffing ? tr("STOP") : tr("START"));
-    ui->pushButtonSnifferPause->setEnabled(sniffing);
-    ui->pushButtonSnifferPause->setText(tr("Pause"));
-    enableSnifferControls(!sniffing);
-    mode = sniffing ? SNIFFER : OSCILLOSCOPE;
+    showSnifferRunning(sniffing);
     // MStatus.stop is the scope's run state, which the button shows
     setScopeRunning((data & (byte)(1 << 4)) == 0);
     if(ui->tabWidgetMain->currentWidget() == ui->tabMeter) {
@@ -2543,15 +2561,17 @@ bool XprotolabInterface::eventFilter(QObject *watched, QEvent *event) {
            || watched->parent() == ui->plainTextEditSPIMOSI || watched->parent() == ui->plainTextEditSPIMISO))
         QMetaObject::invokeMethod(this, &XprotolabInterface::sniffProtocol, Qt::QueuedConnection);
     // The splitter handle: the tabs keep their minimum size during a drag, so the splitter opens
-    // and collapses them as usual (switching while dragging makes them flicker). Pressing the handle
-    // of collapsed tabs can widen the window, to make room for them. Released with the tabs
-    // collapsed, their minimum is ignored.
+    // and collapses them as usual (switching while dragging makes them flicker). Collapsed, their
+    // minimum is ignored, so that the window can shrink to the plot's size; opened again, their
+    // minimum is back, and a window too small for them grows (syncWindowMinimum()).
     if(watched == ui->splitterMain->handle(1)) {
         if(event->type() == QEvent::MouseButtonPress) {
             ui->tabWidgetMain->setSizePolicy(m_tabsPolicy);
-        } else if(event->type() == QEvent::MouseButtonRelease
-                  && ui->splitterMain->sizes().value(1) == 0) {
-            ui->tabWidgetMain->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
+            syncWindowMinimum();    // before the tabs open: a narrow window has to fit them
+        } else if(event->type() == QEvent::MouseButtonRelease) {
+            if(ui->splitterMain->sizes().value(1) == 0)
+                ui->tabWidgetMain->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
+            syncWindowMinimum();    // so that the window's edge can be dragged smaller at once
         }
     }
     return QMainWindow::eventFilter(watched, event);
@@ -2611,6 +2631,41 @@ void XprotolabInterface::parseCSV(QString csvString, byte *buffer) {
     }
 }
 
+// The window's minimum size is its layout's, and the layout only takes it in when the window is
+// resized: the splitter and the central widget keep the minimum they were last asked for, and the
+// window's layout its own copy. A change to the tabs' size policy therefore waited for the next
+// resize - after collapsing the tabs, the first drag of the window's edge stopped at the tabs'
+// minimum and only the second drag went on. Clear those three copies here, so that the window
+// follows the tabs now.
+void XprotolabInterface::syncWindowMinimum() {
+    ui->splitterMain->refresh();            // the splitter's minimum, from its children
+    ui->centralWidget->updateGeometry();    // the window layout's item for it
+    layout()->invalidate();                 // the window layout's cached minimum
+    layout()->activate();                   // ... applied to the window
+}
+
+// Puts the samples the device builds for a built-in waveform in textEditAWGCSV, so that the
+// box always shows the data behind the selected waveform and the user has an example of the
+// format to write a new waveform in (BuildWave() in awg.c, see awgwaveform.cpp). The custom
+// waveform has no built-in samples: selecting it puts back what the user had there - the
+// waveform loaded or typed - which an example replaced.
+void XprotolabInterface::showWaveformCSV(int type) {
+    if(type == 5) {     // Custom: the device plays the buffer in its EEPROM
+        if(!m_awgCustomCSV.isEmpty()) {
+            m_awgFillingCSV = true;
+            ui->textEditAWGCSV->setPlainText(m_awgCustomCSV);
+            m_awgFillingCSV = false;
+        }
+        return;
+    }
+    const QString csv = awgWaveformCSV(type);
+    if(csv.isEmpty())
+        return;
+    m_awgFillingCSV = true;
+    ui->textEditAWGCSV->setPlainText(csv);
+    m_awgFillingCSV = false;
+}
+
 void XprotolabInterface::on_pushButtonAWGSaveCustom_clicked() {
     if(usbDevice.isDeviceConnected) {
         parseCSV(ui->textEditAWGCSV->toPlainText(), usbDevice.awgBuffer);
@@ -2619,6 +2674,9 @@ void XprotolabInterface::on_pushButtonAWGSaveCustom_clicked() {
             return;
         }
         usbDevice.saveAWG();
+        // The box holds the custom waveform from now on, also when it showed an example
+        // (checking Custom puts back what the user had there, see showWaveformCSV())
+        m_awgCustomCSV = ui->textEditAWGCSV->toPlainText();
         ui->radioButtonAWGCustom->setChecked(true);
         selectWaveForm(5);
     }
@@ -3307,29 +3365,36 @@ void XprotolabInterface::on_comboBoxSPICPHA_currentIndexChanged(int) {
     sendSnifferSettings();
 }
 
+// What the device's sniffer is doing, in the controls: the button starts or stops it, Pause
+// and its settings follow, and the plot is grayed out while it sniffs, which streams the
+// sniffer's bytes instead of scope frames (updatePlotGrayed()). Every path that starts or stops
+// it on the device goes through here - the button, the Meter tab's MStatus write (which leaves
+// the sniffer), the protocol sub-tabs, a disconnect - or the button would say STOP, and the
+// plot stay dimmed, while nothing sniffs.
+void XprotolabInterface::showSnifferRunning(bool running) {
+    ui->pushButtonSnifferStart->setText(running ? tr("STOP") : tr("START"));
+    ui->pushButtonSnifferPause->setEnabled(running);
+    ui->pushButtonSnifferPause->setText(tr("Pause"));
+    enableSnifferControls(!running);
+    mode = running ? SNIFFER : OSCILLOSCOPE;
+    updatePlotGrayed();
+}
+
 // GPIOB MStatus
 void XprotolabInterface::sendMStatusControls() {
+    const bool start = ui->pushButtonSnifferStart->text() == tr("START");
     byte field = 0;
-    if(ui->pushButtonSnifferStart->text() == tr("START")) {
-        field += (1 << 3);
-        ui->pushButtonSnifferStart->setText(tr("STOP"));
-        enableSnifferControls(false);
-        ui->pushButtonSnifferPause->setEnabled(true);
-        ui->pushButtonSnifferPause->setText(tr("Pause"));
-    } else {
-        ui->pushButtonSnifferStart->setText(tr("START"));
-        enableSnifferControls(true);
-        ui->pushButtonSnifferPause->setEnabled(false);
-        ui->pushButtonSnifferPause->setText(tr("Pause"));
-    }
+    if(start)
+        field += (1 << 3);      // gosniffer
     if(mode == OSCILLOSCOPE)
-        field += (1 << 4);
-    else if(mode != OSCILLOSCOPE)
-        field += (1 << 5);
+        field += (1 << 4);      // stop
+    else
+        field += (1 << 5);      // triggered
     usbDevice.controlWriteTransfer(11, field);
     // The firmware clears MStatus.stop on its way into the sniffer, and leaving it this
     // write clears it: the scope runs afterwards either way
     setScopeRunning(true);
+    showSnifferRunning(start);
 }
 
 void XprotolabInterface::sendMStatusControlsForMM() {
@@ -3348,10 +3413,6 @@ void XprotolabInterface::sendMStatusControlsForMM() {
 
 void XprotolabInterface::on_pushButtonSnifferStart_clicked() {
     sendMStatusControls();
-    if(ui->pushButtonSnifferStart->text() == (tr("STOP")))
-        mode = SNIFFER;
-    else
-        mode = OSCILLOSCOPE;
 }
 
 void XprotolabInterface::on_pushButtonStartStop_clicked() {
@@ -3662,14 +3723,10 @@ void XprotolabInterface::setDecodeProtocol(int protocol) {
 void XprotolabInterface::on_tabWidgetSniffer_currentChanged(int index) {
     m_snifferCycle.clear();     // another protocol's data
     byte field = 0;
-    mode = OSCILLOSCOPE;
-    enableSnifferControls(true);
-    ui->pushButtonSnifferPause->setEnabled(false);
-    ui->pushButtonSnifferPause->setText(tr("Pause"));
+    showSnifferRunning(false);  // the sniffer stops, the scope has the plot again
     field += (1 << 5);
     usbDevice.controlWriteTransfer(11, field);
     setScopeRunning(true);      // the write clears MStatus.stop
-    ui->pushButtonSnifferStart->setText("START");
     setDecodeProtocol(index);
 }
 
@@ -4827,7 +4884,11 @@ void XprotolabInterface::on_tabWidgetMain_currentChanged(int index) {
 // Meter mode reads only the 'm' measurements: the scope stream is paused and the
 // plot, which would only show a stale frame, is grayed out and takes no input.
 void XprotolabInterface::enterMeterMode() {
-    setPlotGrayed(true);
+    // The MStatus write below (sendMStatusControlsForMM()) leaves the sniffer: the app is not
+    // in sniffer mode afterwards, and its button says START again. The device's state cannot
+    // be read back while it sniffs (plotData() hands the payload to sniffProtocol()), so say
+    // it here. The plot stays grayed: the tab does that (updatePlotGrayed()).
+    showSnifferRunning(false);
     if(!usbDevice.isDeviceConnected)
         return;
     usbDevice.pauseStream();
@@ -4843,7 +4904,7 @@ void XprotolabInterface::enterMeterMode() {
 
 void XprotolabInterface::leaveMeterMode() {
     m_mmTimer.stop();
-    setPlotGrayed(false);
+    updatePlotGrayed();
     if(!usbDevice.isDeviceConnected)
         return;
     sendMFFTControls();
@@ -4868,7 +4929,18 @@ void XprotolabInterface::startMeterTimer() {
     }
 }
 
+// The plot holds an old frame, and takes no input, while the device sniffs (it streams the
+// sniffer's bytes instead of scope frames) and while meter mode keeps the stream paused on
+// purpose: both gray it out, as the user expects of a picture that is not live. Called
+// whenever the reason changes; setPlotGrayed() leaves an unchanged state alone.
+void XprotolabInterface::updatePlotGrayed() {
+    setPlotGrayed(mode == SNIFFER || ui->tabWidgetMain->currentWidget() == ui->tabMeter);
+}
+
 void XprotolabInterface::setPlotGrayed(bool grayed) {
+    if(m_plotGrayed == grayed)
+        return;
+    m_plotGrayed = grayed;
     // A gray tint turns the frozen traces and grid into a dim grayscale image
     if(grayed) {
         auto *effect = new QGraphicsColorizeEffect(ui->customPlot);

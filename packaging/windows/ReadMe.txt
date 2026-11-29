@@ -58,5 +58,5 @@ with ABSOLUTELY NO WARRANTY. Third-party components and their licences: licenses
 
 The complete source code of this version is published next to this installer, in the
 release v@VERSION@ at https://github.com/ganzziani/xscopes-qt/releases/tag/v@VERSION@ :
-XScopes-Interface-@VERSION@-source.zip (the application and the scripts that build this
+the "Source code" archives of that release (the application and the scripts that build this
 installer), and the sources of the Qt @QTVER@ and libusb 1.0.30 libraries it ships with.

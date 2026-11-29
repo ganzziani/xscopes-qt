@@ -59,12 +59,12 @@
         <file>Bitmaps/LiberationMono-Bold.ttf</file>
         <file>Bitmaps/hcursorB.png</file>
         <file>Bitmaps/oscilloscope-watch.jpg</file>
-        <file>Bitmaps/xminilab.png</file>
-        <file>Bitmaps/xminilab-portable.png</file>
-        <file>Bitmaps/xprotolab.png</file>
-        <file>Bitmaps/xprotolab-portable.png</file>
+        <file>Bitmaps/xminilab.jpg</file>
+        <file>Bitmaps/xminilab-portable.jpg</file>
+        <file>Bitmaps/xprotolab.jpg</file>
+        <file>Bitmaps/xprotolab-portable.jpg</file>
+        <file>Bitmaps/xprotolab-plain.jpg</file>
         <file>Bitmaps/download.png</file>
-        <file>Bitmaps/xprotolab-plain.png</file>
         <file>Bitmaps/GT-icon24.png</file>
         <file>Bitmaps/GT-icon.ico</file>
     </qresource>

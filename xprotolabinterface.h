@@ -39,8 +39,7 @@
 #include "customtheme.h"
 #include "bootloader.h"
 #include "qcustomplot.h"
-#include "markerpixmap.h"
-#include "persistenceitem.h"
+#include "helpers.h"
 #include "libusbdevice.h"
 #include "fft.h"
 #include "sniffer.h"
@@ -165,6 +164,8 @@ private:
     void selectWaveForm(uint8_t);
     void updateSweepCursors();
     void parseCSV(QString, byte *);
+    void showWaveformCSV(int type);
+    void syncWindowMinimum();       // the window's minimum, from the tabs' size policy
     void sendCH1Controls();
     void sendCH2Controls();
     void sendCHDControls();
@@ -196,6 +197,7 @@ private:
     void sendSnifferSettings();
     void sendDisplayControls();
     void sendMStatusControls();
+    void showSnifferRunning(bool running);
     void sendMStatusControlsForMM();
     void updateFrequency();
     void sendDesiredFrequency(double value);
@@ -420,6 +422,7 @@ private slots:
     void enterMeterMode();
     void leaveMeterMode();
     void startMeterTimer();
+    void updatePlotGrayed();
     void setPlotGrayed(bool grayed);
     void on_radioButtonCounterFrequency_clicked();
     void on_radioButtonCounterPulses_clicked();
@@ -523,8 +526,13 @@ private:
     int m_playIndex = -1;               // the frame shown, -1 when not playing
     int m_playSrateBefore = -1;         // the time base to put back when playback ends
     QTimer m_playTimer;
+    // The AWG's CSV box: the custom waveform's data (opened, typed or edited), which
+    // showWaveformCSV() puts back when Custom is selected again.
+    QString m_awgCustomCSV;
+    bool m_awgFillingCSV = false;   // showWaveformCSV() is writing the box, not the user
     bool m_repaint;
     bool m_scopeRunning = true; // the acquisition's state, as pushButtonStartStop shows it
+    bool m_plotGrayed = false;  // the plot is dimmed and takes no input (updatePlotGrayed())
     ChannelPalette m_palette;   // the theme's channel and cursor colors (setTheme())
     void applyChannelColors();
     void setGroupBoxColor(QGroupBox *box, const QColor &color);

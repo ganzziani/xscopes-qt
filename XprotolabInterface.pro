@@ -29,6 +29,7 @@ SOURCES += main.cpp\
     serialportconnection.cpp \
     customcolors.cpp \
     wavefile.cpp \
+    awgwaveform.cpp \
     filedownloader.cpp \
     bootloader.cpp \
     dfuprogrammerqt.cpp \
@@ -50,15 +51,14 @@ HEADERS  += xprotolabinterface.h \
     complex.h \
     sniffer.h \
     wavefile.h \
+    awgwaveform.h \
     customtheme.h \
     serialportconnection.h \
     customcolors.h \
     filedownloader.h \
     bootloader.h \
     dfuprogrammerqt.h \
-    markerpixmap.h \
-    fittedlabel.h \
-    persistenceitem.h \
+    helpers.h \
     third_party/dfu-programmer/arguments.h \
     third_party/dfu-programmer/atmel.h \
     third_party/dfu-programmer/commands.h \

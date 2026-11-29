@@ -24,15 +24,18 @@ It contains third-party code under other licences. Nothing here is optional: kee
   and the complete corresponding source. Under the GPLv3 that is more than this repository:
   it includes the shared libraries the application needs, so the Qt and libusb sources too.
 * **Source with each release**: publish, next to every binary download (the GitHub release
-  `v<version>`), the source archive the installer build writes with the installer,
-  `XScopes-Interface-<version>-source.zip`: this repository at the commit the binary was built
-  from, including the installer build scripts in `packaging/`, which the GPL counts as part of
-  the source ("scripts used to control compilation and installation"). Publish with it the Qt source
-  archives `qtbase-everywhere-src-6.12.0.tar.xz`, `qtsvg-everywhere-src-6.12.0.tar.xz` and
-  `qtserialport-everywhere-src-6.12.0.tar.xz`, and `libusb-1.0.30.tar.bz2`. Offering them from
-  the same place as the binary covers both the GPLv3 (section 6d) and the LGPL-2.1; a link to an
-  upstream site alone does not, because that copy can disappear. Keep them there for as long as
-  that binary is offered. The installed `ReadMe.txt` names the release and these files.
+  `v<version>`), this repository at the commit the binary was built from, including the
+  installer build scripts in `packaging/`, which the GPL counts as part of the source ("scripts
+  used to control compilation and installation"). Nothing has to be zipped for that: GitHub
+  attaches "Source code (zip)" and "Source code (tar.gz)" to every release tag by itself, and
+  `packaging/` is tracked, so the archive is complete. It must be built from a clean, pushed
+  commit - `build-installer.bat` refuses a dirty tree unless `/dirty` says it is a test build.
+  Publish with it the Qt source archives `qtbase-everywhere-src-6.12.0.tar.xz`,
+  `qtsvg-everywhere-src-6.12.0.tar.xz` and `qtserialport-everywhere-src-6.12.0.tar.xz`, and
+  `libusb-1.0.30.tar.bz2`. Offering them from the same place as the binary covers both the
+  GPLv3 (section 6d) and the LGPL-2.1; a link to an upstream site alone does not, because that
+  copy can disappear. Keep them there for as long as that binary is offered. The installed
+  `ReadMe.txt` names the release and these files.
 * **Modified third-party files** must say so, with a date (GPLv3 section 5a, GPLv2 section 2a):
   the changed dfu-programmer files and `qcustomplot.cpp` carry such a note at the top. Add one
   to any third-party file changed later.
@@ -85,6 +88,7 @@ The relative links in this file assume that layout (`../gpl.txt`), so keep `lice
 The installed `libusb-1.0.dll` must stay a drop-in replaceable DLL (do not merge it into the
 executable); the Qt DLLs and plugin folders next to it are deployed unmodified by `windeployqt`.
 
-And with every release, outside the installer: the source archive the installer build writes and
-the Qt and libusb archives listed under "Source with each release" above, in a GitHub release
-named `v<version>`, which is where `ReadMe.txt` sends users.
+And with every release, outside the installer: the source archives of the tag that GitHub writes
+by itself ("Source code (zip)" / "(tar.gz)") and the Qt and libusb archives listed under
+"Source with each release" above, in a GitHub release named `v<version>`, which is where
+`ReadMe.txt` sends users.

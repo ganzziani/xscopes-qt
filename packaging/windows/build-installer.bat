@@ -19,18 +19,21 @@ rem      kit's Qt documentation (C:\Qt\Docs\Qt-<version>, or the QTDOCS variable
 rem      qt-third-party.py writes licenses\Qt-third-party.txt from it.
 rem
 rem  Usage
-rem    build-installer.bat [options]
+rem    build-installer.bat [/user | /machine] [options]
 rem
-rem      /machine      install for all users, into Program Files (default; asks
-rem                    for admin rights when the user runs it)
 rem      /user         per-user installer under %LOCALAPPDATA%\Programs, no admin
+rem                    rights. The default: a double click in Explorer needs no options
+rem                    and gets this one, and the window stays open at the end.
+rem      /machine      install for all users, into Program Files; asks for admin rights
+rem                    when the user runs it. This is the one to release: pass it
+rem                    explicitly, the default is per-user.
 rem      /nobuild      reuse the executable in the build directory, skip
 rem                    qmake/nmake (for a quick re-pack of the installer)
 rem      /clean        delete the build directory first
-rem      /out dir      where to write the installer; defaults to the build
-rem                    directory plus \installer
-rem      /dirty        allow uncommitted changes (test builds; the source archive is
-rem                    then not the source of the binary, so never release it)
+rem      /out dir      where to write the installer; defaults to a dist\ folder
+rem                    next to this file
+rem      /dirty        build from a tree with uncommitted changes (test builds only:
+rem                    the source GitHub publishes for the tag would not match it)
 rem      /h /help      this text
 rem
 rem  Environment
@@ -47,19 +50,40 @@ rem      TIMESTAMP_URL     RFC 3161 timestamp server, default http://timestamp.d
 rem    With a certificate configured, signtool from the Windows SDK signs xscope.exe, the
 rem    installer, and the uninstaller image that the installer writes on the target.
 rem
-rem  The build directory is always outside the source tree. The staged payload
-rem  in %XSCOPE_BUILD_DIR%\stage is a working portable copy: zipping its core\
-rem  folder gives the "no installer" build.
+rem  The build directory is always outside the source tree; what this file writes there
+rem  stays out of the repository. The staged payload in %XSCOPE_BUILD_DIR%\stage is a
+rem  working portable copy: zipping its core\ folder gives the "no installer" build.
+rem
+rem  The finished installer goes to dist\, next to this file, where it is easy to find after
+rem  a double click (git-ignored: build output, never committed). No source archive is made:
+rem  GitHub attaches one to the release tag by itself, and the packaging\ scripts are tracked,
+rem  so it holds everything the GPL asks for.
 rem ============================================================================
 
 set "SCRIPT_DIR=%~dp0"
 for %%i in ("%SCRIPT_DIR%..\..") do set "REPO=%%~fi"
 
-set "SCOPE=machine"
+rem The scope decides whether the finished installer needs admin rights when it is run. The
+rem default is per-user: that is what a double click in Explorer gets, no options and no UAC
+rem prompt. The build that ships to users is the all-users one, so a release passes /machine.
+set "SCOPE=user"
 set "DO_BUILD=1"
 set "DO_CLEAN=0"
 set "OUTDIR="
 set "ALLOW_DIRTY="
+
+rem Started with no options at all - a double click in Explorer - Windows gives this file a
+rem console window that closes the moment it exits, so a failure would flash by unread. Re-run
+rem the build in a child cmd that stays open whatever it exits with. The environment variables
+rem are inherited by that child, which stops the recursion and marks a scratch build: with no
+rem options the working tree is usually dirty, and a build that dies at the last step is no use.
+if "%~1"=="" set "XSCOPE_NO_OPTIONS=1"
+if defined XSCOPE_NO_OPTIONS if not defined ALLOW_DIRTY set "ALLOW_DIRTY=--allow-dirty"
+if "%~1"=="" if not defined XSCOPE_KEEP_OPEN (
+    set "XSCOPE_KEEP_OPEN=1"
+    cmd /c ""%~f0" & echo. & echo   Press any key to close this window... & pause>nul"
+    exit /b
+)
 
 :parse_args
 if "%~1"=="" goto args_done
@@ -155,6 +179,24 @@ if not defined MAKENSIS_BIN (
     exit /b 1
 )
 
+rem --- release hygiene: the binary must come from a committed tree -----------------
+rem GitHub's source archive of the release tag is the source that ships with the binary, so
+rem the binary has to be built from that same tree. A test build passes /dirty (a double
+rem click, with no options, does that by itself).
+set "GIT="
+for %%i in (git.exe) do if not "%%~$PATH:i"=="" set "GIT=%%~$PATH:i"
+if not defined GIT (
+    echo   WARNING: git.exe not on PATH, the "tree is committed" check is skipped.
+) else if not defined ALLOW_DIRTY (
+    "%GIT%" -C "%REPO%" diff-index --quiet HEAD -- 2>nul
+    if errorlevel 1 (
+        echo ERROR: the working tree has uncommitted changes.
+        echo        Commit them, or pass /dirty for a test build: otherwise the source of the
+        echo        release is not the source this installer was built from.
+        exit /b 1
+    )
+)
+
 rem --- optional code signing ---------------------------------------------------
 set "SIGNING=0"
 set "SIGNTOOL="
@@ -181,10 +223,11 @@ if "%SIGNING%"=="1" (
 )
 
 if not defined XSCOPE_BUILD_DIR set "XSCOPE_BUILD_DIR=%TEMP%\xscopes-qt-build\win64-release"
-if not defined OUTDIR set "OUTDIR=%XSCOPE_BUILD_DIR%\installer"
+rem Next to this file, not in the build directory: after a double click that is where the
+rem installer is looked for. Git-ignored, see .gitignore.
+if not defined OUTDIR set "OUTDIR=%SCRIPT_DIR%dist"
 set "STAGE=%XSCOPE_BUILD_DIR%\stage"
 set "OUTFILE=%OUTDIR%\XScopes-Interface-%APPVERSION%-win64-setup.exe"
-set "SRCFILE=%OUTDIR%\XScopes-Interface-%APPVERSION%-source.zip"
 
 echo.
 echo   XScopes Interface %APPVERSION% - Windows installer (%SCOPE% scope)
@@ -199,6 +242,7 @@ if "%SIGNING%"=="1" (
 ) else (
     echo   signing      none ^(set SIGNCERT or SIGNTHUMB to sign^)
 )
+if defined ALLOW_DIRTY echo   changes      uncommitted ones allowed ^(test build, not for release^)
 echo.
 
 if "%DO_CLEAN%"=="1" (
@@ -375,23 +419,17 @@ if "%SIGNING%"=="1" (
     )
 )
 
-rem --- 5. source archive ---------------------------------------------------------
-rem The GPL wants the complete source next to every binary download, including the scripts that
-rem build and install it, which live in this folder rather than in the repository.
-%PYTHON_CMD% -I "%SCRIPT_DIR%make-source-zip.py" --repo "%REPO%" --version %APPVERSION% --out "%SRCFILE%" %ALLOW_DIRTY%
-if errorlevel 1 (
-    echo ERROR: no source archive. Commit the changes, or use /dirty for a test build.
-    exit /b 1
-)
-
 echo.
-for %%f in ("%OUTFILE%") do echo   Built %%~nxf  (%%~zf bytes)
+for %%f in ("%OUTFILE%") do echo   Built %%~nxf  (%%~zf bytes, %SCOPE% scope)
 echo   %OUTFILE%
+if /i "%SCOPE%"=="user" echo   NOTE: this installer is for the current user only. A release needs the /machine build.
 if "%SIGNING%"=="1" echo   signed with %SIGN_SELECT% (timestamp %TIMESTAMP_URL%)
-for %%f in ("%SRCFILE%") do echo   Built %%~nxf  (%%~zf bytes)
 echo.
-echo   Publish with the installer, in the release "v%APPVERSION%" on GitHub:
-echo     %SRCFILE%
+echo   Publish this installer as an asset of the GitHub release "v%APPVERSION%".
+echo   No source archive to upload: GitHub attaches "Source code (zip)" and "Source code
+echo   (tar.gz)" to the tag by itself, and the packaging\ scripts are tracked, so that is
+echo   the complete source.
+echo   Also attach, for the GPL, the sources of the libraries it ships with:
 echo     qtbase-everywhere-src-%QTVER%.tar.xz, qtsvg-everywhere-src-%QTVER%.tar.xz,
 echo     qtserialport-everywhere-src-%QTVER%.tar.xz  (download.qt.io/archive/qt/)
 echo     libusb-1.0.30.tar.bz2  (github.com/libusb/libusb/releases)
@@ -402,14 +440,16 @@ exit /b 0
 echo.
 echo   XScopes Interface - build the Windows installer
 echo.
-echo   build-installer.bat [/machine ^| /user] [/nobuild] [/clean] [/out ^<dir^>] [/dirty]
+echo   build-installer.bat [/user ^| /machine] [/nobuild] [/clean] [/out ^<dir^>] [/dirty]
 echo.
-echo     /machine   installer for all users, Program Files, needs admin (default)
-echo     /user      per-user installer under %%LOCALAPPDATA%%\Programs, no admin
+echo     /user      per-user installer under %%LOCALAPPDATA%%\Programs, no admin (default;
+echo                a double click in Explorer, which also keeps the window open)
+echo     /machine   installer for all users, Program Files, needs admin; the release build
 echo     /nobuild   reuse the existing release build, only re-pack the installer
 echo     /clean     delete the build directory first (full rebuild)
-echo     /out dir   where to write the installer (default ^<build dir^>\installer)
-echo     /dirty     allow uncommitted changes (test builds only, never a release)
+echo     /out dir   where to write the installer; the default is the dist folder next to
+echo                this file
+echo     /dirty     build from a dirty tree (test builds only, never a release)
 echo.
 echo   Environment: QTDIR, MAKENSIS, XSCOPE_BUILD_DIR. See the header of this file.
 echo.

@@ -43,19 +43,19 @@ struct DeviceRow {
 };
 QVector<DeviceRow> deviceRows(Ui::bootloader *ui) {
     QVector<DeviceRow> rows;
-    rows << DeviceRow{0x10, ui->radioXprotolab, ":/Bitmaps/Bitmaps/xprotolab.png",
+    rows << DeviceRow{0x10, ui->radioXprotolab, ":/Bitmaps/Bitmaps/xprotolab.jpg",
                       "atxmega32a4u", "xprotolab"}
-         << DeviceRow{0x11, ui->radioXprotolabPlain, ":/Bitmaps/Bitmaps/xprotolab-plain.png",
+         << DeviceRow{0x11, ui->radioXprotolabPlain, ":/Bitmaps/Bitmaps/xprotolab-plain.jpg",
                       "atxmega32a4u", "xprotolab-plain"}
-         << DeviceRow{0x12, ui->radioXprotolabPortable, ":/Bitmaps/Bitmaps/xprotolab-portable.png",
+         << DeviceRow{0x12, ui->radioXprotolabPortable, ":/Bitmaps/Bitmaps/xprotolab-portable.jpg",
                       "atxmega32a4u", "xprotolab-portable"}
-         << DeviceRow{0x13, ui->radioXminilab, ":/Bitmaps/Bitmaps/xminilab.png",
+         << DeviceRow{0x13, ui->radioXminilab, ":/Bitmaps/Bitmaps/xminilab.jpg",
                       "atxmega32a4u", "xminilab"}
-         << DeviceRow{0x14, ui->radioXminilabB, ":/Bitmaps/Bitmaps/xminilab.png",
+         << DeviceRow{0x14, ui->radioXminilabB, ":/Bitmaps/Bitmaps/xminilab.jpg",
                       "atxmega32a4u", "xminilab2_4"}
-         << DeviceRow{0x15, ui->radioXminiulabPortable, ":/Bitmaps/Bitmaps/xminilab-portable.png",
+         << DeviceRow{0x15, ui->radioXminiulabPortable, ":/Bitmaps/Bitmaps/xminilab-portable.jpg",
                       "atxmega32a4u", "xminilab-portable1_1"}
-         << DeviceRow{0x16, ui->radioXminiulabPortable1_11, ":/Bitmaps/Bitmaps/xminilab-portable.png",
+         << DeviceRow{0x16, ui->radioXminiulabPortable1_11, ":/Bitmaps/Bitmaps/xminilab-portable.jpg",
                       "atxmega32a4u", "xminilab-portable1_11"}
          << DeviceRow{0x20, ui->radioOW, ":/Bitmaps/Bitmaps/oscilloscope-watch.jpg",
                       "atxmega256a3u", "oscilloscope-watch"};
@@ -106,7 +106,7 @@ Bootloader::Bootloader(QWidget *parent) :
 }
 
 // The device photo as large as the label allows, its proportions kept, at the screen's
-// pixel density (the photos are small: they are scaled up, smoothly)
+// pixel density, scaled smoothly.
 void Bootloader::showDevicePhoto() {
     const QSize room = ui->labelDevice->contentsRect().size();
     if(m_devicePhoto.isNull() || room.isEmpty())
