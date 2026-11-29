@@ -16,7 +16,7 @@
 #   LINUXDEPLOY_DIR  linuxdeploy and its Qt plugin (AppImages) [~/tools]
 #   WORK             build folder, wiped first                 [~/build/xscopes-linux]
 #   OUT              where the packages go                     [<WORK>/dist]
-#   DEB_MAINTAINER   the .deb's Maintainer field               [Gabotronics]
+#   DEB_MAINTAINER   the .deb's Maintainer field   [Gabotronics <info@gabotronics.com>]
 set -euo pipefail
 
 DIRTY=0
@@ -33,7 +33,7 @@ QT_DOCS="${QT_DOCS:-$(dirname "$(dirname "$QTDIR")")/Docs}"
 TOOLS="${LINUXDEPLOY_DIR:-$HOME/tools}"
 WORK="${WORK:-$HOME/build/xscopes-linux}"
 OUT="${OUT:-$WORK/dist}"
-DEB_MAINTAINER="${DEB_MAINTAINER:-Gabotronics}"
+DEB_MAINTAINER="${DEB_MAINTAINER:-Gabotronics <info@gabotronics.com>}"
 PYTHON="${PYTHON:-python3}"
 
 VERSION="$(sed -n 's/^VERSION *= *//p' "$REPO/XprotolabInterface.pro" | tr -d '\r')"
