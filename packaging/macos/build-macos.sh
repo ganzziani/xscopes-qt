@@ -182,7 +182,8 @@ for f in "$BIN" "$BUNDLED_USB" "$APP/Contents/Frameworks/QtCore.framework/Versio
     case " $archs " in *" x86_64 "*) ;; *) die "$f has no x86_64 ($archs)" ;; esac
 done
 # Nothing may load from outside the bundle but the system: no Qt kit, no build folder, no Homebrew
-stray="$(for f in "$BIN" "$BUNDLED_USB"; do otool -L "$f" | tail -n +2; done |
+# (otool -L prints a "<file> (architecture ...):" header per architecture of a universal file)
+stray="$(for f in "$BIN" "$BUNDLED_USB"; do otool -L "$f"; done | grep -v ':$' |
     grep -v -E '@executable_path|@rpath|@loader_path|/usr/lib/|/System/Library/' || true)"
 [ -z "$stray" ] || die "links outside the bundle:" "$stray"
 codesign --verify --deep --strict "$APP" 2>&1 || die "the app's signature does not verify"
