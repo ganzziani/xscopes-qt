@@ -1084,16 +1084,18 @@ void XprotolabInterface::plotData() {
             // where the window weighted it. Read oldest first, as the trace is drawn.
             const int start = (ui->sliderSampling->value() >= 11 && ui->checkBoxRollMode->isChecked())
                               ? usbDevice.chData[769] : 0;
+            // Samples are signed about the ADC's middle (128), as the firmware takes them (fft_stuff()):
+            // unsigned, the IQ spectrum had the offset's spike in its 0 Hz bin, at the center.
             for(int j = 0; j < 256; j++) {
                 const int n = (start + j) & 0xFF;
                 if(!ui->checkBoxFFTIQ->isChecked()) {
-                    real1 = (double)usbDevice.chData[n] * fftWindow[j];
-                    real2 = (double)usbDevice.chData[n + 256] * fftWindow[j];
+                    real1 = ((double)usbDevice.chData[n] - 128) * fftWindow[j];
+                    real2 = ((double)usbDevice.chData[n + 256] - 128) * fftWindow[j];
                     pSignal1[j] = complex(real1, real1);
                     pSignal2[j] = complex(real2, real2);
                 } else {
-                    real1 = (double)usbDevice.chData[n] * fftWindow[j];
-                    imag = (double)usbDevice.chData[n + 256] * fftWindow[j];
+                    real1 = ((double)usbDevice.chData[n] - 128) * fftWindow[j];
+                    imag = ((double)usbDevice.chData[n + 256] - 128) * fftWindow[j];
                     pSignal1[j] = complex(real1, imag);
                 }
             }
@@ -1104,18 +1106,19 @@ void XprotolabInterface::plotData() {
                     CFFT::Forward(pSignal2, 256);
             } else
                 CFFT::Forward(pSignal1, 256);
-            i = m_horizontalPosition;
-            for(int k = 0; k < 128; k++, i++) {
-                if(i > 255)
-                    i = 0;
+            // IQ: column k shows bin k - HPos, as on the device's LCD, so 0 Hz sits at the
+            // horizontal position (the middle at 64) with the negative frequencies left of it.
+            // Read from HPos on, the spectrum started at 0 Hz and moved the wrong way.
+            for(int k = 0; k < 128; k++) {
+                i = (k - m_horizontalPosition) & 0xFF;
                 if(!ui->checkBoxFFTIQ->isChecked()) {
                     if(ui->checkBoxFFTCH1->isChecked())
                         magnitude = sqrt(pSignal1[k].re() * pSignal1[k].re() + pSignal1[k].im() * pSignal1[k].im());
                     if(ui->checkBoxFFTCH2->isChecked())
                         magnitude2 = sqrt(pSignal2[k].re() * pSignal2[k].re() + pSignal2[k].im() * pSignal2[k].im());
                     if(ui->checkBoxFFTLogY->isChecked()) {
-                        magnitude = 16 * log(magnitude) / log(2.0);
-                        magnitude2 = 16 * log(magnitude2) / log(2.0);
+                        magnitude = 16 * log2(qMax(magnitude, 1.0));     // a silent bin: 0, not -inf
+                        magnitude2 = 16 * log2(qMax(magnitude2, 1.0));
                     } else {
                         magnitude = magnitude * 0.05;
                         magnitude2 = magnitude2 * 0.05;
@@ -1127,7 +1130,7 @@ void XprotolabInterface::plotData() {
                 } else {
                     magnitude = sqrt(pSignal1[i].re() * pSignal1[i].re() + pSignal1[i].im() * pSignal1[i].im());
                     if(ui->checkBoxFFTLogY->isChecked())
-                        magnitude = 16 * log(magnitude) / log(2.0);
+                        magnitude = 16 * log2(qMax(magnitude, 1.0));     // a silent bin: 0, not -inf
                     else
                         magnitude = magnitude * 0.05;
                     fft1.push_back(magnitude);
