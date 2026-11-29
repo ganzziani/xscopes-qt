@@ -86,7 +86,10 @@ jobs:
           PID=$!
           sleep 20
           if ! kill -0 "$PID" 2> /dev/null; then
-              echo "The application exited during start-up:"; cat "$RUNNER_TEMP/dist/smoke-test.log"; exit 1
+              # an annotation too: a public repository's logs need a GitHub account to read
+              LOG="$(tail -40 "$RUNNER_TEMP/dist/smoke-test.log")"; LOG="${LOG//%/%25}"; LOG="${LOG//$'\n'/%0A}"
+              echo "::error title=Smoke test::The application exited during start-up:%0A$LOG"
+              exit 1
           fi
           screencapture -x "$RUNNER_TEMP/dist/smoke-test.png" || echo "no screenshot (screen recording not allowed)"
           kill "$PID"; wait "$PID" 2> /dev/null || true
