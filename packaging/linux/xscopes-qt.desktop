@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=XScopes Interface
+GenericName=Oscilloscope
+Comment=PC interface for the Gabotronics XScopes, Xprotolab and Oscilloscope Watch
+Exec=xscope
+Icon=xscopes-qt
+Terminal=false
+Categories=Development;Electronics;
+Keywords=oscilloscope;logic analyzer;xprotolab;xminilab;gabotronics;

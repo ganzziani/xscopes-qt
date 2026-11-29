@@ -39,4 +39,5 @@ packaging/windows/signing.nsh
 
 # Build output of packaging/windows/build-installer.bat (the installer and source archive)
 packaging/windows/dist/
+packaging/linux/dist/
 __pycache__/

@@ -1,0 +1,25 @@
+#!/bin/sh
+# AppRun of the XScopes Interface AppImage.
+#   ./XScopes_Interface-<version>-x86_64.AppImage                       starts the application
+#   ./XScopes_Interface-<version>-x86_64.AppImage --install-udev-rules  lets the signed-in user open
+#        the scope and its bootloader without root (installs /etc/udev/rules.d/64-xscope.rules)
+HERE="$(dirname "$(readlink -f "$0")")"
+
+if [ "$1" = "--install-udev-rules" ]; then
+    # root cannot read the AppImage's FUSE mount: copy the rule out first
+    tmp="$(mktemp)" || exit 1
+    cp "$HERE/usr/lib/udev/rules.d/64-xscope.rules" "$tmp" || { rm -f "$tmp"; exit 1; }
+    echo "Installing /etc/udev/rules.d/64-xscope.rules (sudo may ask for your password)"
+    sudo install -m 644 "$tmp" /etc/udev/rules.d/64-xscope.rules &&
+        sudo udevadm control --reload-rules &&
+        sudo udevadm trigger --subsystem-match=usb
+    rc=$?
+    rm -f "$tmp"
+    [ $rc -eq 0 ] && echo "Done. If the scope is plugged in, unplug it and plug it in again."
+    exit $rc
+fi
+
+for hook in "$HERE"/apprun-hooks/*.sh; do
+    [ -e "$hook" ] && . "$hook"
+done
+exec "$HERE/usr/bin/xscope" "$@"

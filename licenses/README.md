@@ -9,12 +9,14 @@ It contains third-party code under other licences. Nothing here is optional: kee
 | Component | Version | Licence | Licence text | Source |
 |---|---|---|---|---|
 | XScopes Interface (this application) | — | GPL-3.0-or-later | [`gpl.txt`](../gpl.txt) | this repository |
-| [Qt](https://www.qt.io/) 6 | 6.12.0, shipped as `Qt6*.dll` + plugins | LGPL-3.0, GPL-2.0 or GPL-3.0 (used here under GPL-3.0) | [`gpl.txt`](../gpl.txt) | <https://download.qt.io/archive/qt/6.12/6.12.0/submodules/> (`qtbase`, `qtsvg`, `qtserialport`) |
+| [Qt](https://www.qt.io/) 6 | 6.12.0, shipped as `Qt6*.dll` + plugins (Linux: `libQt6*.so.6` + plugins) | LGPL-3.0, GPL-2.0 or GPL-3.0 (used here under GPL-3.0) | [`gpl.txt`](../gpl.txt) | <https://download.qt.io/archive/qt/6.12/6.12.0/submodules/> (`qtbase`, `qtsvg`, `qtserialport`) |
 | Third-party code inside the Qt libraries (PCRE2, zlib, libpng, libjpeg-turbo, FreeType, HarfBuzz, …) | as bundled in Qt 6.12.0 | BSD, MIT, Zlib, IJG, FTL and others, per component | `Qt-third-party.txt`, written into each binary distribution (see below) | part of the Qt sources above |
 | [dfu-programmer](https://github.com/dfu-programmer/dfu-programmer) | 1.1.0, linked into the binary | GPL-2.0-or-later (distributed here under GPL-3.0) | [`third_party/dfu-programmer/COPYING`](../third_party/dfu-programmer/COPYING) | [`third_party/dfu-programmer/`](../third_party/dfu-programmer/) — upstream tag `v1.1.0`, changes in `PATCHES.md` and noted at the top of each changed file; credits in `AUTHORS` |
 | [QCustomPlot](https://www.qcustomplot.com/) | 2.1.1 | GPL-3.0-or-later | [`gpl.txt`](../gpl.txt); notice in [`qcustomplot.h`](../qcustomplot.h) | [`qcustomplot.cpp`](../qcustomplot.cpp), [`qcustomplot.h`](../qcustomplot.h) — `savePdf()` commented out, noted at the top of `qcustomplot.cpp` |
 | [QextSerialPort](https://github.com/qextserialport/qextserialport) | vendored | MIT | [`MIT-QextSerialPort.txt`](MIT-QextSerialPort.txt) (also in every file header) | [`extserialport/`](../extserialport/) — patched for Qt 6 only |
-| [libusb](https://libusb.info/) | 1.0.30, shipped as `libusb-1.0.dll` | LGPL-2.1-or-later | [`LGPL-2.1.txt`](LGPL-2.1.txt) | <https://github.com/libusb/libusb/releases/tag/v1.0.30> (archive verified in [`libs/win/README.md`](../libs/win/README.md)) |
+| [ICU](https://icu.unicode.org/) (Linux packages only) | 73.2, shipped as `libicu*.so.73` with Qt's Linux libraries | Unicode/ICU licence (permissive) and the notices of its parts | [`ICU-73.txt`](ICU-73.txt) | <https://github.com/unicode-org/icu/releases/tag/release-73-2>, unmodified |
+| X11 helper libraries (Linux packages only): `libxcb-cursor`, `-icccm`, `-image`, `-keysyms`, `-render-util`, `-util`, `libxkbcommon-x11` | as in the build host's distribution (Ubuntu 22.04 for releases) | MIT / X11 | `<package>-copyright.txt`, copied from the distribution package by the Linux build; `bundled-libraries.txt` lists them | the distribution's source packages, unmodified |
+| [libusb](https://libusb.info/) (Windows only; Linux uses the system's) | 1.0.30, shipped as `libusb-1.0.dll` | LGPL-2.1-or-later | [`LGPL-2.1.txt`](LGPL-2.1.txt) | <https://github.com/libusb/libusb/releases/tag/v1.0.30> (archive verified in [`libs/win/README.md`](../libs/win/README.md)) |
 | [Liberation Mono](https://github.com/liberationfonts/liberation-fonts) | 2.1.5, embedded in the binary | SIL OFL 1.1 | [`OFL-1.1.txt`](OFL-1.1.txt) | [`Bitmaps/LiberationMono-Regular.ttf`](../Bitmaps/LiberationMono-Regular.ttf), [`-Bold.ttf`](../Bitmaps/LiberationMono-Bold.ttf) — unmodified |
 | Visual C++ runtime (`vcruntime140*.dll`, `msvcp140*.dll`, …) | from Visual Studio 2022 | Microsoft's redistribution terms for Visual Studio | — | not open source; redistributable as part of an application |
 
@@ -84,6 +86,13 @@ paths on the left and installs them as the paths on the right:
 
 The relative links in this file assume that layout (`../gpl.txt`), so keep `licenses/` and
 `gpl.txt` side by side.
+
+The Linux packages (`packaging/linux/build-linux.sh`) carry the same files in
+`usr/share/doc/xscopes-qt/` (the AppImage) or `/usr/share/doc/xscopes-qt/` (the `.deb`), with
+`Qt-third-party.txt` written for Linux (`qt-third-party.py --platform linux`), plus `ICU-73.txt`,
+`bundled-libraries.txt` and a `<package>-copyright.txt` for every bundled library that is not
+Qt's. The build stops if the AppImage holds a library without one. libusb is not shipped there.
+The Qt source archives go with every Linux release as with the Windows one.
 
 The installed `libusb-1.0.dll` must stay a drop-in replaceable DLL (do not merge it into the
 executable); the Qt DLLs and plugin folders next to it are deployed unmodified by `windeployqt`.

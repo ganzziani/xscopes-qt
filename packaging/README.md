@@ -1,6 +1,6 @@
 # Packaging
 
-Only the Windows installer exists. macOS and Linux are sketched at the end.
+Windows: an installer. Linux: an AppImage and a `.deb`. macOS is sketched at the end.
 
 The version is written once, as `VERSION` in [`XprotolabInterface.pro`](../XprotolabInterface.pro).
 qmake puts it in the executable's version resource, the code gets it as `APP_VERSION_STRING`,
@@ -130,12 +130,51 @@ version and the NSIS version, so one check covers a release. Report a detection 
 3. Sign and notarize (`codesign --options runtime`, `xcrun notarytool submit --wait`,
    `xcrun stapler staple`), or Gatekeeper blocks the download.
 
-## Linux (planned)
+## Linux packages
 
-All options need a working udev rule first: `extra/linux/64-xscope.rules` has `MODE="066"`,
-matches on the manufacturer string and misses the DFU bootloader IDs.
+[`linux/build-linux.sh`](linux/build-linux.sh) builds both from one AppDir:
 
-* `make install`: add `target.path`/`INSTALLS`, a `.desktop` file and the udev rule to the `.pro`.
-* Debian package: [`debian/`](../debian) is the old Qt 4/5 skeleton; it needs Qt 6 build
-  dependencies and the udev rule.
-* AppImage with `linuxdeploy` and its Qt plugin; it still needs the udev rule installed.
+* `XScopes_Interface-<version>-x86_64.AppImage`: one file for any distribution. Started with
+  `--install-udev-rules` it installs the udev rule (sudo), so the device and its bootloader open
+  without root ([`linux/AppRun`](linux/AppRun)).
+* `xscopes-qt_<version>-1_amd64.deb`: Debian, Ubuntu and derivatives. The application and its
+  libraries go to `/opt/xscopes-qt`, with `/usr/bin/xscope`, the menu entry, the icons, the udev
+  rule (`/usr/lib/udev/rules.d/64-xscope.rules`, reloaded by `postinst`) and the licences in
+  `/usr/share/doc/xscopes-qt`. Its `Depends` come from `dpkg-shlibdeps`. It has the old
+  2016 package's name, so it replaces that one.
+
+Both bundle Qt (distributions ship Qt older than the 6.8 the application needs), Qt's ICU 73 and
+the X11 helper libraries that Qt's xcb plugin needs and some desktops lack (xcb-util family,
+`libxkbcommon-x11`). Everything a desktop has anyway comes from the system: glibc, GLib, D-Bus,
+systemd/udev, libxcb, fonts, OpenGL, and libusb (never bundled: it has to match the kernel and
+udev). The Qt plugin of linuxdeploy ignores linuxdeploy's exclude list, so the script removes
+those libraries again and then checks the AppImage: nothing excluded, a licence for every library.
+
+### Build (release)
+
+On the oldest distribution the packages must run on: the [`linux/Dockerfile`](linux/Dockerfile)
+container is Ubuntu 22.04 (glibc 2.34+: Ubuntu 22.04, Debian 12, RHEL 9 and later). A build on
+Ubuntu 24.04 needs glibc 2.38. The container has Qt 6.12.0 (aqtinstall), linuxdeploy and its Qt
+plugin; the repository is mounted read only, the Qt documentation (for `Qt-third-party.txt`) too.
+
+* Windows, with Docker Desktop running: `packaging\linux\build-linux-docker.bat`
+  (`QTDOCS` = Qt documentation root, default `C:\Qt\Docs`; packages in `packaging\linux\dist`).
+* Linux or macOS with Docker: `packaging/linux/build-in-docker.sh` (`QT_DOCS_HOST`, `OUT_HOST`).
+* Without Docker, on a Linux box: `packaging/linux/build-linux.sh` with `QTDIR`, `QT_DOCS` and
+  `LINUXDEPLOY_DIR` (see the script's header).
+
+Like `build-installer.bat`, it builds `HEAD` of a clean tree (`git archive`) and refuses a dirty
+one; `--dirty` builds the working tree's tracked files, for tests. The packages, with
+`SHA256SUMS`, go to the output folder.
+
+### Test
+
+Under WSL (WSLg shows the window): `sudo apt install ./xscopes-qt_<version>-1_amd64.deb` and run
+`xscope`; the AppImage runs with `--appimage-extract-and-run` where FUSE 2 is missing. A device
+needs usbipd-win to reach WSL, and then leaves Windows.
+
+### Not done
+
+* A device on a real Linux box: the udev rule, the bootloader, a serial port.
+* Signing (AppImage signatures, a signed apt repository).
+* Wayland: the bundle has only the xcb platform plugin, which runs on XWayland.
