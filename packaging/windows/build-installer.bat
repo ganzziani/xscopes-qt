@@ -429,10 +429,10 @@ echo   Publish this installer as an asset of the GitHub release "v%APPVERSION%".
 echo   No source archive to upload: GitHub attaches "Source code (zip)" and "Source code
 echo   (tar.gz)" to the tag by itself, and the packaging\ scripts are tracked, so that is
 echo   the complete source.
-echo   Also attach, for the GPL, the sources of the libraries it ships with:
-echo     qtbase-everywhere-src-%QTVER%.tar.xz, qtsvg-everywhere-src-%QTVER%.tar.xz,
-echo     qtserialport-everywhere-src-%QTVER%.tar.xz  (download.qt.io/archive/qt/)
-echo     libusb-1.0.30.tar.bz2  (github.com/libusb/libusb/releases)
+echo   The sources of the libraries it ships with (licenses\README.md):
+echo     attach libusb-1.0.30.tar.bz2 and .asc  (github.com/libusb/libusb/releases)
+echo     link qtbase/qtsvg/qtserialport-everywhere-src-%QTVER%.tar.xz in the release notes
+echo       (download.qt.io/archive/qt/, not official_releases)
 echo.
 exit /b 0
 

@@ -32,12 +32,18 @@ It contains third-party code under other licences. Nothing here is optional: kee
   attaches "Source code (zip)" and "Source code (tar.gz)" to every release tag by itself, and
   `packaging/` is tracked, so the archive is complete. It must be built from a clean, pushed
   commit - `build-installer.bat` refuses a dirty tree unless `/dirty` says it is a test build.
-  Publish with it the Qt source archives `qtbase-everywhere-src-6.12.0.tar.xz`,
-  `qtsvg-everywhere-src-6.12.0.tar.xz` and `qtserialport-everywhere-src-6.12.0.tar.xz`, and
-  `libusb-1.0.30.tar.bz2`. Offering them from the same place as the binary covers both the
-  GPLv3 (section 6d) and the LGPL-2.1; a link to an upstream site alone does not, because that
-  copy can disappear. Keep them there for as long as that binary is offered. The installed
-  `ReadMe.txt` names the release and these files.
+  The library sources go with it differently, because their licences differ:
+  * **Qt** (used under the GPLv3): the release notes link the source archives
+    `qtbase-everywhere-src-6.12.0.tar.xz`, `qtsvg-everywhere-src-6.12.0.tar.xz` and
+    `qtserialport-everywhere-src-6.12.0.tar.xz` in Qt's archive
+    (<https://download.qt.io/archive/qt/6.12/6.12.0/submodules/>; not `official_releases`, which
+    Qt prunes). GPLv3 section 6(d) allows the source on a third party's server with clear
+    directions next to the binary, but we stay responsible for it being there as long as the
+    binary is offered: if Qt's archive ever drops it, attach the archives to the release.
+  * **libusb** (LGPL-2.1, Windows only): `libusb-1.0.30.tar.bz2` (and its `.asc` signature) is
+    attached to the release. The LGPL-2.1 has no third-party server clause: the source has to
+    come with the binary or "from the same place".
+  The installed `ReadMe.txt` names the release, where these are.
 * **Modified third-party files** must say so, with a date (GPLv3 section 5a, GPLv2 section 2a):
   the changed dfu-programmer files and `qcustomplot.cpp` carry such a note at the top. Add one
   to any third-party file changed later.
@@ -92,12 +98,12 @@ The Linux packages (`packaging/linux/build-linux.sh`) carry the same files in
 `Qt-third-party.txt` written for Linux (`qt-third-party.py --platform linux`), plus `ICU-73.txt`,
 `bundled-libraries.txt` and a `<package>-copyright.txt` for every bundled library that is not
 Qt's. The build stops if the AppImage holds a library without one. libusb is not shipped there.
-The Qt source archives go with every Linux release as with the Windows one.
+The release notes link the Qt sources for the Linux packages as for the Windows installer.
 
 The installed `libusb-1.0.dll` must stay a drop-in replaceable DLL (do not merge it into the
 executable); the Qt DLLs and plugin folders next to it are deployed unmodified by `windeployqt`.
 
 And with every release, outside the installer: the source archives of the tag that GitHub writes
-by itself ("Source code (zip)" / "(tar.gz)") and the Qt and libusb archives listed under
-"Source with each release" above, in a GitHub release named `v<version>`, which is where
-`ReadMe.txt` sends users.
+by itself ("Source code (zip)" / "(tar.gz)"), the libusb archive attached and the Qt archives
+linked as "Source with each release" above says, in a GitHub release named `v<version>`, which
+is where `ReadMe.txt` sends users.
