@@ -44,6 +44,7 @@ jobs:
       - name: Install Qt and its documentation (aqtinstall, official Qt mirrors)
         if: steps.qt-cache.outputs.cache-hit != 'true'
         run: |
+          cd "$RUNNER_TEMP"   # aqt writes aqtinstall.log where it runs: not into the checkout
           pipx install aqtinstall
           aqt install-qt mac desktop "$QT_VERSION" clang_64 -m qtserialport -O "$HOME/Qt"
           # Only the attribution pages are needed (Qt-third-party.txt)

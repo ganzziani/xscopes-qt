@@ -1,6 +1,9 @@
 # Editor backups
 *~
 
+# aqtinstall (Qt downloader) writes its log where it runs
+aqtinstall.log
+
 # Debian packaging output
 debian/*.debhelper
 debian/files
