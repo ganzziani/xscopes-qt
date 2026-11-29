@@ -4542,9 +4542,14 @@ void XprotolabInterface::readAppSettings() {
     int w, h;
     w = settings.value("size").toSize().width();
     h = settings.value("size").toSize().height();
+    const QRect screen = QGuiApplication::primaryScreen()->availableGeometry();
     if(!settings.value("wasMaximized").toBool() && w > 0 && h > 0) {
         this->setGeometry(0, 0, w, h);
-        const QRect screen = QGuiApplication::primaryScreen()->availableGeometry();
+        this->move(screen.center() - this->rect().center());
+    } else if(!settings.contains("size")) {
+        // First run: the .ui's size is below the layout's minimum, so the window opened at the
+        // minimum with the plot squeezed to its own. Take most of the screen instead.
+        this->resize(screen.size() * 0.8);
         this->move(screen.center() - this->rect().center());
     }
     ui->comboBoxTheme->setCurrentIndex(settings.value("theme").toInt());
