@@ -134,7 +134,7 @@ version and the NSIS version, so one check covers a release. Report a detection 
 
 [`linux/build-linux.sh`](linux/build-linux.sh) builds both from one AppDir:
 
-* `XScopes_Interface-<version>-x86_64.AppImage`: one file for any distribution. Started with
+* `XScopes-Interface-<version>-x86_64.AppImage`: one file for any distribution. Started with
   `--install-udev-rules` it installs the udev rule (sudo), so the device and its bootloader open
   without root ([`linux/AppRun`](linux/AppRun)).
 * `xscopes-qt_<version>-1_amd64.deb`: Debian, Ubuntu and derivatives. The application and its

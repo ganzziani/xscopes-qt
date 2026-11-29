@@ -19,18 +19,18 @@ Debian, Ubuntu and their derivatives: install the .deb, for example
 It puts the application in /opt/xscopes-qt, the "xscope" command and a menu entry in /usr,
 and a udev rule that lets the signed-in user open the device.
 
-Any other distribution: use the AppImage. Make it executable and run it:
+Fedora, openSUSE, Arch and any other distribution: use the AppImage. Make it executable and run it:
 
-    chmod +x XScopes_Interface-@VERSION@-x86_64.AppImage
-    ./XScopes_Interface-@VERSION@-x86_64.AppImage
+    chmod +x XScopes-Interface-@VERSION@-x86_64.AppImage
+    ./XScopes-Interface-@VERSION@-x86_64.AppImage
 
 Once, so that the application can open the device without root, install the udev rule:
 
-    ./XScopes_Interface-@VERSION@-x86_64.AppImage --install-udev-rules
+    ./XScopes-Interface-@VERSION@-x86_64.AppImage --install-udev-rules
 
-The AppImage needs FUSE 2 (the package libfuse2 or libfuse2t64 on Ubuntu). Without it, run it
-with --appimage-extract-and-run. The application uses the system's libusb-1.0 (the package
-libusb-1.0-0, installed on nearly every desktop).
+The AppImage needs FUSE 2 (libfuse2 or libfuse2t64 on Ubuntu, fuse-libs on Fedora). Without
+it, run it with --appimage-extract-and-run. The application uses the system's libusb-1.0
+(libusb-1.0-0 on Debian/Ubuntu, libusb1 on Fedora; installed on nearly every desktop).
 
 Connecting
 ----------

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds the Linux packages of the XScopes Interface from one AppDir:
-#   XScopes_Interface-<version>-x86_64.AppImage   any distribution (glibc of the build host or newer)
+#   XScopes-Interface-<version>-x86_64.AppImage   any distribution (glibc of the build host or newer)
 #   xscopes-qt_<version>-1_amd64.deb              Debian, Ubuntu and derivatives (/opt/xscopes-qt)
 #
 #   packaging/linux/build-linux.sh [--dirty]
@@ -38,7 +38,7 @@ PYTHON="${PYTHON:-python3}"
 
 VERSION="$(sed -n 's/^VERSION *= *//p' "$REPO/XprotolabInterface.pro" | tr -d '\r')"
 QTVER="$("$QTDIR/bin/qmake" -query QT_VERSION)"
-APPIMAGE="XScopes_Interface-$VERSION-x86_64.AppImage"
+APPIMAGE="XScopes-Interface-$VERSION-x86_64.AppImage"
 DEB="xscopes-qt_$VERSION-1_amd64.deb"
 # The Windows checkout this may run from has CRLF files and another owner
 GIT=(git -C "$REPO" -c "safe.directory=*" -c core.autocrlf=true --no-optional-locks)

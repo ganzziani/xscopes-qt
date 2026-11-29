@@ -1,7 +1,7 @@
 #!/bin/sh
 # AppRun of the XScopes Interface AppImage.
-#   ./XScopes_Interface-<version>-x86_64.AppImage                       starts the application
-#   ./XScopes_Interface-<version>-x86_64.AppImage --install-udev-rules  lets the signed-in user open
+#   ./XScopes-Interface-<version>-x86_64.AppImage                       starts the application
+#   ./XScopes-Interface-<version>-x86_64.AppImage --install-udev-rules  lets the signed-in user open
 #        the scope and its bootloader without root (installs /etc/udev/rules.d/64-xscope.rules)
 HERE="$(dirname "$(readlink -f "$0")")"
 
