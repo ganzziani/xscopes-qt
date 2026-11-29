@@ -1,9 +1,9 @@
-"""Writes the notices of the third-party code inside the Qt libraries that the Windows build
-ships (Qt-third-party.txt in the installed licenses folder). build-installer.bat runs it for
-every installer, with the Qt version of the kit it builds with, so the notices always match
-the Qt DLLs in the payload.
+"""Writes the notices of the third-party code inside the Qt libraries that a build ships
+(Qt-third-party.txt in the installed licenses folder). build-installer.bat (Windows) and
+packaging/linux/build-linux.sh run it for every package, with the Qt version they build with,
+so the notices always match the Qt libraries in the payload.
 
-    python qt-third-party.py --version 6.12.0 --docs C:/Qt/Docs --out <file>
+    python qt-third-party.py --version 6.12.0 --docs C:/Qt/Docs --out <file> [--platform linux]
 
 The source is the attribution pages in Qt's offline documentation (the Qt installer's
 documentation component), as Qt's "Licenses Used in Qt" gives them.
@@ -17,10 +17,15 @@ import sys
 # Modules whose DLLs or plugins windeployqt ships (Core, Gui + its plugins, Widgets, Network).
 # Qt Widgets, Qt Svg and Qt Serial Port have no third-party attributions.
 MODULES = ['qtcore', 'qtgui', 'qtnetwork']
-# Not part of the Windows binaries: build scripts, other platforms, fonts that are not deployed.
+# Not part of the binaries: build scripts, other platforms, fonts that are not deployed.
+# (xserverhelper is kept everywhere: it is QRegion's code, in Qt GUI on every platform.)
+SKIP_ALL = {
+    'android-gradle-wrapper', 'extra-cmake-modules', 'kwin', 'qeventdispatcher-cf',
+    'android-native-style', 'cocoa-platform-plugin', 'dejayvu',
+}
 SKIP = {
-    'android-gradle-wrapper', 'extra-cmake-modules', 'kwin', 'forkfd', 'qeventdispatcher-cf',
-    'android-native-style', 'cocoa-platform-plugin', 'dejayvu', 'xcb-xinput', 'xserverhelper',
+    'windows': SKIP_ALL | {'forkfd', 'xcb-xinput'},            # Unix / XCB only
+    'linux': SKIP_ALL | {'d3d12memoryallocator', 'rhi-miniengine-d3d12-mipmap', 'wintab'},
 }
 
 HEADER = """Third-party code inside the Qt libraries
@@ -65,7 +70,10 @@ def main():
     ap.add_argument('--version', required=True, help='Qt version, e.g. 6.12.0')
     ap.add_argument('--docs', required=True, help='Qt documentation root, e.g. C:/Qt/Docs')
     ap.add_argument('--out', required=True, help='file to write')
+    ap.add_argument('--platform', choices=sorted(SKIP), default='windows',
+                    help='the platform whose Qt libraries ship (default windows)')
     args = ap.parse_args()
+    skip = SKIP[args.platform]
 
     docs = os.path.join(args.docs, 'Qt-' + args.version)
     sections = []
@@ -76,7 +84,7 @@ def main():
                      % (args.version, folder))
         for name in sorted(os.listdir(folder)):
             m = re.match(module + r'-attribution-(.+)\.html$', name)
-            if not m or m.group(1) in SKIP:
+            if not m or m.group(1) in skip:
                 continue
             sections.append(render(os.path.join(folder, name)))
     if not sections:
