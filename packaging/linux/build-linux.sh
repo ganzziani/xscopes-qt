@@ -103,7 +103,7 @@ sed -e "s/@VERSION@/$VERSION/g" -e "s/@QTVER@/$QTVER/g" "$HERE/ReadMe.txt" > "$D
 EXCLUDE=(
     'libglib-2.0.so*' 'libgobject-2.0.so*' 'libgio-2.0.so*' 'libgmodule-2.0.so*' 'libgthread-2.0.so*'
     'libdbus-1.so*' 'libsystemd.so*' 'libudev.so*' 'libselinux.so*' 'libmount.so*' 'libblkid.so*'
-    'libffi.so*' 'libpcre2-8.so*' 'libzstd.so*' 'liblz4.so*' 'liblzma.so*' 'libbz2.so*' 'libbrotli*.so*'
+    'libffi.so*' 'libpcre.so*' 'libpcre2-8.so*' 'libzstd.so*' 'liblz4.so*' 'liblzma.so*' 'libbz2.so*' 'libbrotli*.so*'
     'libpng16.so*' 'libbsd.so*' 'libmd.so*' 'libcap.so*' 'libgcrypt.so*' 'libgpg-error.so*'
     'libkrb5.so*' 'libkrb5support.so*' 'libk5crypto.so*' 'libgssapi_krb5.so*' 'libkeyutils.so*'
     'libcom_err.so*' 'libXau.so*' 'libXdmcp.so*' 'libxkbcommon.so*'
