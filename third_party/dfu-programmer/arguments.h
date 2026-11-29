@@ -159,6 +159,67 @@ enum getfuse_enum { get_lock, get_epfl, get_bootprot, get_bodlevel,
                     get_bodhyst, get_boden, get_isp_bod_en,
                     get_isp_io_cond_en, get_isp_force };
 
+/* The command-specific parts of programmer_arguments, defined outside its anonymous union:
+   C++ allows only data members in an anonymous union (g++ refuses these definitions there). */
+struct com_configure_struct {
+    enum configure_enum name;
+    int32_t suppress_validation;
+    int32_t value;
+};
+
+struct com_setfuse_struct {
+    enum setfuse_enum name;
+    int32_t value;
+};
+
+struct com_read_struct {
+    bool bin;
+    bool force;             /* do not remove blank pages */
+    enum atmel_memory_unit_enum segment;
+};
+
+struct com_erase_struct {
+    bool force;
+    int32_t suppress_validation;
+};
+
+struct com_launch_struct {
+    bool noreset;
+};
+
+struct com_flash_struct {
+    int32_t suppress_validation;
+    char original_first_char;
+    char *file;
+    int16_t *serial_data; /* serial number or other device specific bytes */
+    size_t serial_offset; /* where the serial_data should be written */
+    size_t serial_length; /* how many bytes to write */
+    bool force;       /* bootloader configuration for UC3 devices
+                             is on last one or two words in the user
+                             page depending on the version of the
+                             bootloader - force overwrite required */
+    bool validate_first; /* Do a validate before flashing */
+    bool ignore_outside; /* Ignore validate errors outside region */
+    bool erase_first; /* Erase flash before writing */
+    enum atmel_memory_unit_enum segment;
+};
+
+struct com_convert_struct {
+    size_t bin_offset;          // where the bin data starts
+    char original_first_char;
+    bool force;             /* do not remove blank pages */
+    char *file;                 // for bin2hex / hex2bin conversions
+    enum atmel_memory_unit_enum segment;    // to auto-select offset
+};
+
+struct com_get_struct {
+    enum get_enum name;
+};
+
+struct com_getfuse_struct {
+    enum getfuse_enum name;
+};
+
 struct programmer_arguments {
     /* target-specific inputs */
     enum targets_enum target;
@@ -186,64 +247,15 @@ struct programmer_arguments {
     char suppressBootloader;
 
     union {
-        struct com_configure_struct {
-            enum configure_enum name;
-            int32_t suppress_validation;
-            int32_t value;
-        } com_configure_data;
-
-        struct com_setfuse_struct {
-            enum setfuse_enum name;
-            int32_t value;
-        } com_setfuse_data;
-
-        struct com_read_struct {
-            bool bin;
-            bool force;             /* do not remove blank pages */
-            enum atmel_memory_unit_enum segment;
-        } com_read_data;
-
-        struct com_erase_struct {
-            bool force;
-            int32_t suppress_validation;
-        } com_erase_data;
-
-        struct com_launch_struct {
-            bool noreset;
-        } com_launch_config;
-
-        struct com_flash_struct {
-            int32_t suppress_validation;
-            char original_first_char;
-            char *file;
-            int16_t *serial_data; /* serial number or other device specific bytes */
-            size_t serial_offset; /* where the serial_data should be written */
-            size_t serial_length; /* how many bytes to write */
-            bool force;       /* bootloader configuration for UC3 devices
-                                     is on last one or two words in the user
-                                     page depending on the version of the
-                                     bootloader - force overwrite required */
-            bool validate_first; /* Do a validate before flashing */
-            bool ignore_outside; /* Ignore validate errors outside region */
-            bool erase_first; /* Erase flash before writing */
-            enum atmel_memory_unit_enum segment;
-        } com_flash_data;
-
-        struct com_convert_struct {
-            size_t bin_offset;          // where the bin data starts
-            char original_first_char;
-            bool force;             /* do not remove blank pages */
-            char *file;                 // for bin2hex / hex2bin conversions
-            enum atmel_memory_unit_enum segment;    // to auto-select offset
-        } com_convert_data;
-
-        struct com_get_struct {
-            enum get_enum name;
-        } com_get_data;
-
-        struct com_getfuse_struct {
-            enum getfuse_enum name;
-        } com_getfuse_data;
+        struct com_configure_struct com_configure_data;
+        struct com_setfuse_struct com_setfuse_data;
+        struct com_read_struct com_read_data;
+        struct com_erase_struct com_erase_data;
+        struct com_launch_struct com_launch_config;
+        struct com_flash_struct com_flash_data;
+        struct com_convert_struct com_convert_data;
+        struct com_get_struct com_get_data;
+        struct com_getfuse_struct com_getfuse_data;
     };
 };
 

@@ -17,7 +17,7 @@ updated from upstream.
 | File | Change |
 |---|---|
 | `dfu.cpp`, `dfu.h`, `dfu-device.h`, `libdfu.cpp` | `<libusb-1.0/libusb.h>` → `<libusb.h>` (the header is in the repo root, `INCLUDEPATH` has it) |
-| `atmel.cpp` | removed `#include <unistd.h>` (does not exist on MSVC) |
+| `atmel.cpp` | removed `#include <unistd.h>` (does not exist on MSVC); `config.h` includes it on the other compilers, for `usleep()` |
 | `atmel.cpp` | `atmel_select_memory_unit(device, …)` calls: added `(atmel_memory_unit_enum)` casts (3 sites) |
 | `atmel.cpp` | `row->offset + (void *)info` → `(int16_t *)((char *)info + row->offset)` (`void*` arithmetic is a GNU extension) |
 
@@ -38,3 +38,10 @@ The values are only ever read, so this is a type change with no behaviour change
 `dfu.cpp`, `intel_hex.cpp`, `util.cpp` did not include `config.h` (autoconf passes it on the
 command line), so they would miss the output redirect. A `#include "config.h"` was added at the
 top of each.
+
+## 5. Anonymous union in `arguments.h` (C++ conformance)
+
+`programmer_arguments` defined its nine `com_*_struct` types inside its anonymous union, which
+C allows and C++ does not (an anonymous union may only hold data members; MSVC accepts it, g++
+refuses it). The struct definitions moved in front of `programmer_arguments`, unchanged; the union
+declares the same members (`com_flash_data` and so on), so no use changes.

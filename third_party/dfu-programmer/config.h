@@ -22,6 +22,8 @@
 
 #if defined(_MSC_VER)
 #include "compat-msvc.h"
+#else
+#include <unistd.h>         /* usleep(); before dfu_redirect.h, which makes isatty a macro */
 #endif
 
 /* Send the tool's output to the application instead of to stdout/stderr (all platforms). */
