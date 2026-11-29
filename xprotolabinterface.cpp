@@ -1179,16 +1179,22 @@ void XprotolabInterface::plotData() {
         deltaTime = get4Digits((b - a) * deltaWidth).toDouble();
         if(deltaTime < 0)
             deltaTime = deltaTime * -1;
-        freq = 1.0 / deltaTime;
         textLabelDeltaTime->setVisible(true);
         textLabelFrequency->setVisible(true);
         textLabelDeltaTime->setText(("ΔT = " + get4Digits(deltaTime) + " " + unit));
-        if(ui->sliderSampling->value() <= 6)
-            unit = "kHz";
-        else
-            unit = "Hz";
-        freq = freq * 1000;
-        textLabelFrequency->setText(("1/ΔT = " + get4Digits(freq) + " " + unit));
+        // deltaTime is in the time base's unit: µs, ms, or s from 0.1 s/div on (those took the
+        // ms factor and read 1000 times too high). kHz at the µs time bases, Hz at the others,
+        // as the device shows it.
+        const double perSecond = unit.startsWith(QChar(0xB5)) ? 1e6 : unit.startsWith('m') ? 1e3 : 1.0;
+        QString frequencyText = "--";
+        if(deltaTime > 0) {
+            freq = perSecond / deltaTime;
+            if(ui->sliderSampling->value() <= 6)
+                frequencyText = get4Digits(freq / 1000.0) + " kHz";
+            else
+                frequencyText = get4Digits(freq) + " Hz";
+        }
+        textLabelFrequency->setText("1/ΔT = " + frequencyText);
     } else {
         textLabelDeltaTime->setVisible(false);
         textLabelFrequency->setVisible(false);
