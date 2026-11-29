@@ -133,7 +133,7 @@ from outside the bundle but the system, and wraps the app, an Applications link 
 ([`macos/ReadMe.txt`](macos/ReadMe.txt)) in a DMG.
 
 There is no Mac here: [`.github/workflows/macos.yml`](../.github/workflows/macos.yml) runs the
-script on GitHub's macOS runners for every push to `master` (and `macos-ci`), every pull request
+script on GitHub's macOS runners for every push to `master`, every pull request
 and every `v*` tag, starts the app from the DMG as a smoke test, and keeps the DMG, its SHA-256,
 the logs and a screenshot as the run's artifact. Attach the tag's DMG to the release by hand.
 

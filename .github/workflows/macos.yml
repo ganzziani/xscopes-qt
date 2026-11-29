@@ -12,7 +12,7 @@ name: macOS
 
 on:
   push:
-    branches: [master, macos-ci]
+    branches: [master]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
