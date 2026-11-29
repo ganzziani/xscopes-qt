@@ -1,7 +1,6 @@
 #include "xprotolabinterface.h"
 #include <QApplication>
-#include <QStyle>
-#include <QStyleFactory>
+#include <QPalette>
 #include <QStyleHints>
 
 // Older versions stored settings under "Gabotronics Xscope/Settings" and
@@ -30,16 +29,18 @@ int main(int argc, char *argv[]) {
     a.styleHints()->setColorScheme(Qt::ColorScheme::Light);
     // Some platform themes hand over a palette of their own and ignore that request (qt6ct or
     // KDE with a dark color scheme on Linux): light text on the stylesheets' light backgrounds,
-    // labels unreadable. Then take Fusion's light palette (the palette only, not the style).
+    // labels unreadable. Then the app sets a light palette of its own (the palette only, not the
+    // style; Fusion's standardPalette() would not do: it follows the theme's dark scheme).
     // Windows and macOS follow the request, and their styles' own palettes stay.
 #if !defined(Q_OS_WIN) && !defined(Q_OS_MACOS)
     const QPalette palette = a.palette();
     if(palette.color(QPalette::Window).lightness() < 128 ||
             palette.color(QPalette::WindowText).lightness() > palette.color(QPalette::Window).lightness()) {
-        if(QStyle *fusion = QStyleFactory::create("Fusion")) {
-            a.setPalette(fusion->standardPalette());
-            delete fusion;
-        }
+        QPalette light(QColor(0xef, 0xef, 0xef));     // black text, white bases, from one gray
+        light.setColor(QPalette::Highlight, QColor(0x30, 0x8c, 0xc6));
+        light.setColor(QPalette::HighlightedText, Qt::white);
+        light.setColor(QPalette::Link, QColor(0x00, 0x66, 0xcc));
+        a.setPalette(light);
     }
 #endif
     // Organization name used for QSettings. Set before any widget is created,
