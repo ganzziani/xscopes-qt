@@ -1,5 +1,5 @@
 /* Modified for the XScopes Interface by Gabotronics, 2026-11-12, from dfu-programmer v1.1.0: 
- * renamed from atmel.c; <unistd.h> removed, casts to atmel_memory_unit_enum, no void* arithmetic, const mem_names. Details in PATCHES.md. */
+ * renamed from atmel.c; <unistd.h> removed, casts to atmel_memory_unit_enum, no void* arithmetic, const mem_names, a uint8_t cast in atmel_select_memory_unit(). Details in PATCHES.md. */
 /*
  * dfu-programmer
  *
@@ -927,7 +927,7 @@ static int32_t atmel_select_memory_unit( dfu_device_t *device,
                                 enum atmel_memory_unit_enum unit ) {
     TRACE( "%s( %p, %d )\n", __FUNCTION__, device, unit );
 
-    uint8_t command[4] = { 0x06, 0x03, 0x00, (0xFF & unit) };
+    uint8_t command[4] = { 0x06, 0x03, 0x00, (uint8_t) (0xFF & unit) };
     dfu_status_t status;
     const char *mem_names[] = { ATMEL_MEM_UNIT_NAMES };
 

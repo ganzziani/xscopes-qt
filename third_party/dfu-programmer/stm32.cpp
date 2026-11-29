@@ -1,3 +1,5 @@
+/* Modified for the XScopes Interface by Gabotronics, 2026-11-29, from dfu-programmer v1.1.0: 
+ * renamed from stm32.c; casts in stm32_set_address_ptr() so clang accepts the byte list. Details in PATCHES.md. */
 /** dfu-programmer
   *
   * This program is free software; you can redistribute it and/or modify
@@ -142,10 +144,10 @@ static int32_t stm32_set_address_ptr( dfu_device_t *device, uint32_t address ) {
 
   uint8_t command[] = {
     (uint8_t) SET_ADDR_PTR,
-    (uint8_t) address & 0xFF,           /* address LSB */
-    (uint8_t) (address>>8) & 0xFF,
-    (uint8_t) (address>>16) & 0xFF,
-    (uint8_t) (address>>24) & 0xFF      /* address MSB */
+    (uint8_t) (address & 0xFF),           /* address LSB */
+    (uint8_t) ((address>>8) & 0xFF),
+    (uint8_t) ((address>>16) & 0xFF),
+    (uint8_t) ((address>>24) & 0xFF)     /* address MSB */
   };
 
   /* check dfu status for okay to send */

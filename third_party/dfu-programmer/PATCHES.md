@@ -45,3 +45,11 @@ top of each.
 C allows and C++ does not (an anonymous union may only hold data members; MSVC accepts it, g++
 refuses it). The struct definitions moved in front of `programmer_arguments`, unchanged; the union
 declares the same members (`com_flash_data` and so on), so no use changes.
+
+## 6. Narrowing in byte lists (clang, macOS)
+
+clang refuses a non-constant `int` in a `uint8_t` brace initializer (MSVC and g++ only warn).
+`atmel.cpp`, `atmel_select_memory_unit()`: `(0xFF & unit)` → `(uint8_t) (0xFF & unit)`.
+`stm32.cpp`, `stm32_set_address_ptr()`: `(uint8_t) address & 0xFF` and the three shifted bytes
+cast before masking, which gives an `int` again; the cast now covers the masked value
+(`(uint8_t) ((address>>8) & 0xFF)` and so on). Same bytes either way.
