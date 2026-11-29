@@ -1157,7 +1157,21 @@ void XprotolabInterface::plotData() {
     applyPersistenceStyle();
     const bool persistenceOn = ui->checkBoxPersistence->isChecked() && !ui->checkBoxXYMode->isChecked();
     if(persistenceOn) {
-        if(newSamples)
+        const QVector<int> settings = persistenceSettings();
+        // Samples taken with the old setting are left out too: the frames still in flight (one
+        // trace of the old samples on the new scale), and at a slow time base the rest of the
+        // buffer past the write point. So the image waits until a whole screen has been taken
+        // with the new setting. (Counting the write index instead let the last fast frames,
+        // still streaming after a change to a slow time base, count as new samples.)
+        if(settings != m_persistenceSettings) {
+            const bool first = m_persistenceSettings.isEmpty();
+            m_persistenceSettings = settings;
+            clearPersistenceImage();
+            m_persistenceWaitMs = first ? 0 : screenMilliseconds(ui->sliderSampling->value()) + 150;
+            m_persistenceClock.start();
+        }
+        const bool settled = !m_persistenceClock.isValid() || m_persistenceClock.hasExpired(m_persistenceWaitMs);
+        if(newSamples && settled)
             drawPersistenceFrame(key, ch1Buffer, ch2Buffer, bit, liveBreak);
         persistenceItem->setVisible(true);
     } else {
@@ -4342,6 +4356,28 @@ void XprotolabInterface::clearPersistenceImage() {
     persistenceItem->setVisible(false);
 }
 
+// The settings that change where or how the traces are drawn. In Persistent mode the device
+// clears its display at every settings update; the Infinite Persistence image starts over when
+// one of these changes, or it kept the traces of the old time base, gain or position.
+QVector<int> XprotolabInterface::persistenceSettings() const {
+    int bits = 0;
+    for(int m = 0; m < 8; m++)
+        bits |= bitChecked[m] ? 1 << m : 0;
+    return {
+        ui->sliderSampling->value(), ui->checkBoxRollMode->isChecked(), m_horizontalPosition,
+        ui->groupBoxCH1->isChecked(), ui->sliderCH1Gain->value(), m_ch1Position,
+        ui->checkBoxCH1Invert->isChecked(), ui->checkBoxCH1Average->isChecked(),
+        ui->checkBoxCH1Derivative->isChecked(), ui->checkBoxCH1AC->isChecked(),
+        ui->radioButtonCH1Multiply->isChecked(), ui->radioButtonCH1Subtract->isChecked(),
+        ui->groupBoxCH2->isChecked(), ui->sliderCH2Gain->value(), m_ch2Position,
+        ui->checkBoxCH2Invert->isChecked(), ui->checkBoxCH2Average->isChecked(),
+        ui->checkBoxCH2Derivative->isChecked(), ui->checkBoxCH2AC->isChecked(),
+        ui->radioButtonCH2Multiply->isChecked(), ui->radioButtonCH2Subtract->isChecked(),
+        ui->groupBoxCHD->isChecked(), m_chdPosition, bits, ui->checkBoxCHDInvert->isChecked(),
+        ui->checkBoxCHDThick0->isChecked(),
+    };
+}
+
 // sweepBreak: the write index of a slow sweep, where the traces are not joined (see
 // plotData()), or -1.
 void XprotolabInterface::drawPersistenceFrame(const QVector<double> &key,
@@ -4995,6 +5031,13 @@ static const double meterSampleRate[22] = {
     32000.0, 16000.0, 8000.0, 3200.0, 1600.0, 1600.0, 640.0, 320.0,
     160.0, 64.0, 32.0, 16.0, 6.4, 3.2, 1.6, 0.64
 };
+
+// How long the device takes to fill its 256-sample buffer at a time base step
+int XprotolabInterface::screenMilliseconds(int srate) {
+    if(srate < 0 || srate > 21)
+        return 0;
+    return qCeil(256 * 1000.0 / meterSampleRate[srate]);
+}
 
 // The meter value is a signed 16-bit little-endian word: the 12-bit VDC pair in
 // VDC mode, or vpp * 128 in VPP mode (Measurements() in Source/mso.c).

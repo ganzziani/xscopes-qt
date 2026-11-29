@@ -207,6 +207,8 @@ private:
     void clearPersistenceHistory();
     void ensurePersistenceImage();
     void clearPersistenceImage();
+    QVector<int> persistenceSettings() const;
+    static int screenMilliseconds(int srate);
     void drawPersistenceFrame(const QVector<double> &key, const QVector<double> &ch1Buffer,
                               const QVector<double> &ch2Buffer, const QVector<double> *bit,
                               int sweepBreak = -1);
@@ -503,6 +505,9 @@ private:
     QCPGraph *ch1Graph, *ch2Graph, *ch1RefGraph, *ch2RefGraph, *ch1PGraphs[TG], *ch2PGraphs[TG];
     QCPGraph *chdGraph[8], *chdLowGraph[8], *chdRefGraph[8];
     PersistenceItem *persistenceItem;
+    QVector<int> m_persistenceSettings;     // persistenceSettings() the image was drawn with
+    QElapsedTimer m_persistenceClock;       // since that last changed
+    qint64 m_persistenceWaitMs = 0;         // how long new frames stay out of the image then
 
     /************** Graph Pens **********/
     QPen  ch1BarPen, ch2BarPen, ch1PPen[TG], ch2PPen[TG];
