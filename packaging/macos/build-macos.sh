@@ -1,0 +1,183 @@
+#!/bin/bash
+# Builds the macOS package of the XScopes Interface: XScopes-Interface-<version>-macos.dmg, one
+# universal app (Apple Silicon and Intel) for the macOS versions the Qt kit supports (Qt 6.12:
+# macOS 14.4 and later).
+#
+#   packaging/macos/build-macos.sh [--dirty]
+#
+# Runs on a Mac with Xcode; .github/workflows/macos.yml runs it on GitHub's macOS runners. Without
+# --dirty the tree must be clean and the app is built from HEAD (git archive); --dirty takes the
+# working tree's tracked files as they are, for tests. macOS ships bash 3.2: keep it compatible.
+#
+# Environment (defaults in brackets):
+#   QTDIR                Qt kit                                           [~/Qt/6.12.0/macos]
+#   QT_DOCS              Qt documentation root, for the Qt notices         [<QTDIR>/../../Docs]
+#   WORK                 build folder, wiped first                        [~/build/xscopes-macos]
+#   OUT                  where the DMG goes                               [<WORK>/dist]
+#   MACOS_SIGN_IDENTITY  a "Developer ID Application: ..." identity in the keychain. Without it
+#                        the app is signed ad hoc: it runs, but Gatekeeper blocks it once downloaded.
+#   NOTARY_APPLE_ID, NOTARY_TEAM_ID, NOTARY_PASSWORD (an app-specific password): with an identity,
+#                        the DMG is notarized by Apple and the ticket stapled to it.
+set -euo pipefail
+
+DIRTY=0
+case "${1:-}" in
+    --dirty) DIRTY=1 ;;
+    "") ;;
+    *) echo "usage: $0 [--dirty]" >&2; exit 2 ;;
+esac
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+REPO="$(cd "$HERE/../.." && pwd)"
+QTDIR="${QTDIR:-$HOME/Qt/6.12.0/macos}"
+QT_DOCS="${QT_DOCS:-$(dirname "$(dirname "$QTDIR")")/Docs}"
+WORK="${WORK:-$HOME/build/xscopes-macos}"
+OUT="${OUT:-$WORK/dist}"
+SIGN_ID="${MACOS_SIGN_IDENTITY:-}"
+JOBS="$(sysctl -n hw.ncpu)"
+
+# libusb: the release source the Windows DLL comes from too (licenses/README.md)
+LIBUSB_VERSION=1.0.30
+LIBUSB_SHA256=fea36f34f9156400209595e300840767ab1a385ede1dc7ee893015aea9c6dbaf
+LIBUSB_URL="https://github.com/libusb/libusb/releases/download/v$LIBUSB_VERSION/libusb-$LIBUSB_VERSION.tar.bz2"
+
+VERSION="$(sed -n 's/^VERSION *= *//p' "$REPO/XprotolabInterface.pro" | tr -d '\r')"
+QTVER="$("$QTDIR/bin/qmake" -query QT_VERSION)"
+# The oldest macOS the Qt kit runs on; libusb is built for the same one
+MACOS_MIN="$(sed -n 's/^QMAKE_MACOSX_DEPLOYMENT_TARGET *= *//p' "$QTDIR/mkspecs/qconfig.pri" | tr -d '\r')"
+[ -n "$MACOS_MIN" ] || { echo "ERROR: no QMAKE_MACOSX_DEPLOYMENT_TARGET in $QTDIR/mkspecs/qconfig.pri" >&2; exit 1; }
+APPNAME="XScopes Interface"
+DMG="XScopes-Interface-$VERSION-macos.dmg"
+# The repository's text as stored (LF), whatever the checkout converts
+GIT=(git -C "$REPO" -c "safe.directory=*" --no-optional-locks)
+
+echo "XScopes Interface $VERSION, Qt $QTVER, macOS $MACOS_MIN and later, $(sw_vers -productName) $(sw_vers -productVersion)"
+[ -d "$QT_DOCS/Qt-$QTVER/qtcore" ] || {
+    echo "ERROR: no Qt $QTVER documentation under $QT_DOCS (its attribution pages give the Qt notices)" >&2
+    exit 1; }
+
+# --- 1. source -------------------------------------------------------------------------------
+if [ $DIRTY = 0 ] && [ -n "$("${GIT[@]}" status --porcelain)" ]; then
+    echo "ERROR: the working tree has changes; commit them, or pass --dirty for a test build" >&2
+    "${GIT[@]}" status --short >&2
+    exit 1
+fi
+COMMIT="$("${GIT[@]}" rev-parse --short HEAD)"
+[ $DIRTY = 1 ] && COMMIT="$COMMIT+dirty"
+echo "[1/6] Source: $COMMIT"
+rm -rf "$WORK"
+mkdir -p "$WORK/src" "$WORK/build" "$OUT"
+if [ $DIRTY = 1 ]; then
+    (cd "$REPO" && "${GIT[@]}" ls-files -z | tar --null -T - -cf -) | tar -x -C "$WORK/src"
+else
+    "${GIT[@]}" -c core.autocrlf=false archive HEAD | tar -x -C "$WORK/src"
+fi
+
+# --- 2. libusb, universal --------------------------------------------------------------------
+echo "[2/6] libusb $LIBUSB_VERSION"
+curl -sSfL -o "$WORK/libusb.tar.bz2" "$LIBUSB_URL"
+echo "$LIBUSB_SHA256  $WORK/libusb.tar.bz2" | shasum -a 256 -c - > /dev/null ||
+    { echo "ERROR: libusb-$LIBUSB_VERSION.tar.bz2 does not match its SHA-256" >&2; exit 1; }
+build_libusb() {    # build_libusb <arch> <autoconf host>
+    local src="$WORK/libusb-src-$1"
+    mkdir -p "$src"
+    tar -xjf "$WORK/libusb.tar.bz2" -C "$src" --strip-components 1
+    (cd "$src" &&
+        ./configure --host="$2" --prefix="$WORK/libusb-$1" --disable-static \
+            CC="clang -arch $1" CFLAGS="-O2 -mmacosx-version-min=$MACOS_MIN" \
+            LDFLAGS="-mmacosx-version-min=$MACOS_MIN" > configure.log 2>&1 &&
+        make -j"$JOBS" > make.log 2>&1 && make install > install.log 2>&1) ||
+        { tail -30 "$src"/*.log >&2; exit 1; }
+}
+build_libusb arm64 aarch64-apple-darwin
+build_libusb x86_64 x86_64-apple-darwin
+LIBUSB="$WORK/libusb/lib/libusb-1.0.0.dylib"
+mkdir -p "$WORK/libusb/lib"
+lipo -create "$WORK/libusb-arm64/lib/libusb-1.0.0.dylib" "$WORK/libusb-x86_64/lib/libusb-1.0.0.dylib" \
+    -output "$LIBUSB"
+install_name_tool -id "$LIBUSB" "$LIBUSB"     # macdeployqt moves it into the bundle and renames it
+
+# --- 3. build --------------------------------------------------------------------------------
+echo "[3/6] Building"
+(cd "$WORK/build" &&
+    "$QTDIR/bin/qmake" "$WORK/src/XprotolabInterface.pro" CONFIG+=release \
+        "QMAKE_APPLE_DEVICE_ARCHS=x86_64 arm64" "LIBUSB_MAC=$LIBUSB" > qmake.log 2>&1 &&
+    make -j"$JOBS" > make.log 2>&1) ||
+    { grep -n -E ' error' "$WORK/build/make.log" | head -30 >&2; tail -20 "$WORK/build/make.log" >&2; exit 1; }
+grep -E ' warning:' "$WORK/build/make.log" | grep -v -E 'qcustomplot|extserialport|third_party|/Qt/' | sort -u | head -20 || true
+
+# --- 4. bundle -------------------------------------------------------------------------------
+echo "[4/6] App bundle"
+APP="$WORK/$APPNAME.app"
+mv "$WORK/build/xscope.app" "$APP"
+RES="$APP/Contents/Resources"
+# The licences (licenses/README.md, packaging checklist), as next to the Windows xscope.exe
+cp "$WORK/src/gpl.txt" "$RES/"
+mkdir -p "$RES/licenses/dfu-programmer"
+cp "$WORK/src/licenses/"* "$RES/licenses/"
+# ICU's licence only if Qt brings its own ICU (the Linux kit does); with macOS's libicucore it is the system's
+if ! otool -L "$QTDIR/lib/QtCore.framework/Versions/A/QtCore" | tail -n +2 | grep -v '/usr/lib/' | grep -q -i icu; then
+    rm -f "$RES/licenses/ICU-73.txt"
+fi
+for f in COPYING AUTHORS PATCHES.md; do cp "$WORK/src/third_party/dfu-programmer/$f" "$RES/licenses/dfu-programmer/"; done
+python3 -I "$WORK/src/packaging/windows/qt-third-party.py" --platform macos \
+    --version "$QTVER" --docs "$QT_DOCS" --out "$RES/licenses/Qt-third-party.txt"
+sed -e "s/@VERSION@/$VERSION/g" -e "s/@QTVER@/$QTVER/g" -e "s/@MACOS_MIN@/$MACOS_MIN/g" \
+    "$WORK/src/packaging/macos/ReadMe.txt" > "$RES/ReadMe.txt"
+
+# Qt's frameworks and plugins and libusb into the bundle, then the signature over all of it
+if [ -n "$SIGN_ID" ]; then
+    "$QTDIR/bin/macdeployqt" "$APP" -always-overwrite "-sign-for-notarization=$SIGN_ID" > "$WORK/macdeployqt.log" 2>&1 ||
+        { tail -30 "$WORK/macdeployqt.log" >&2; exit 1; }
+else
+    "$QTDIR/bin/macdeployqt" "$APP" -always-overwrite > "$WORK/macdeployqt.log" 2>&1 ||
+        { tail -30 "$WORK/macdeployqt.log" >&2; exit 1; }
+    codesign --force --deep --sign - "$APP"
+fi
+
+# --- 5. checks -------------------------------------------------------------------------------
+echo "[5/6] Checks"
+BIN="$APP/Contents/MacOS/xscope"
+BUNDLED_USB="$APP/Contents/Frameworks/libusb-1.0.0.dylib"
+[ -f "$BUNDLED_USB" ] || { echo "ERROR: macdeployqt did not bundle libusb" >&2; exit 1; }
+for f in "$BIN" "$BUNDLED_USB" "$APP/Contents/Frameworks/QtCore.framework/Versions/A/QtCore"; do
+    archs="$(lipo -archs "$f")"
+    case " $archs " in *" arm64 "*) ;; *) echo "ERROR: $f has no arm64 ($archs)" >&2; exit 1 ;; esac
+    case " $archs " in *" x86_64 "*) ;; *) echo "ERROR: $f has no x86_64 ($archs)" >&2; exit 1 ;; esac
+done
+# Nothing may load from outside the bundle but the system: no Qt kit, no build folder, no Homebrew
+stray="$(for f in "$BIN" "$BUNDLED_USB"; do otool -L "$f" | tail -n +2; done |
+    grep -v -E '@executable_path|@rpath|@loader_path|/usr/lib/|/System/Library/' || true)"
+[ -z "$stray" ] || { echo "ERROR: links outside the bundle:" >&2; echo "$stray" >&2; exit 1; }
+codesign --verify --deep --strict "$APP"
+echo "  $(lipo -archs "$BIN"), minimum macOS $(otool -l "$BIN" | awk '/minos/ {print $2; exit}'), signed $( [ -n "$SIGN_ID" ] && echo "by $SIGN_ID" || echo "ad hoc")"
+
+# --- 6. DMG ----------------------------------------------------------------------------------
+echo "[6/6] DMG"
+STAGE="$WORK/dmg"
+mkdir -p "$STAGE"
+ditto "$APP" "$STAGE/$APPNAME.app"
+ln -s /Applications "$STAGE/Applications"
+cp "$RES/ReadMe.txt" "$STAGE/ReadMe.txt"
+# hdiutil fails now and then on CI machines ("Resource busy"): try again
+for try in 1 2 3; do
+    hdiutil create -volname "$APPNAME $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$OUT/$DMG" > /dev/null && break
+    [ $try = 3 ] && { echo "ERROR: hdiutil create failed" >&2; exit 1; }
+    sleep 5
+done
+if [ -n "$SIGN_ID" ]; then
+    codesign --sign "$SIGN_ID" --timestamp "$OUT/$DMG"
+    if [ -n "${NOTARY_APPLE_ID:-}" ] && [ -n "${NOTARY_TEAM_ID:-}" ] && [ -n "${NOTARY_PASSWORD:-}" ]; then
+        echo "  notarizing (Apple's service, usually a few minutes)"
+        result="$(xcrun notarytool submit "$OUT/$DMG" --apple-id "$NOTARY_APPLE_ID" --team-id "$NOTARY_TEAM_ID" \
+            --password "$NOTARY_PASSWORD" --wait 2>&1)" || true
+        echo "$result" | sed 's/^/    /'
+        echo "$result" | grep -q 'status: Accepted' || { echo "ERROR: notarization was not accepted" >&2; exit 1; }
+        xcrun stapler staple "$OUT/$DMG"
+    else
+        echo "  not notarized (NOTARY_APPLE_ID, NOTARY_TEAM_ID, NOTARY_PASSWORD not set)"
+    fi
+fi
+(cd "$OUT" && shasum -a 256 "$DMG" > "$DMG.sha256")
+echo "Done ($COMMIT):"
+ls -l "$OUT"

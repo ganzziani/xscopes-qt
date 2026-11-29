@@ -1,6 +1,6 @@
 # Packaging
 
-Windows: an installer. Linux: an AppImage and a `.deb`. macOS is sketched at the end.
+Windows: an installer. Linux: an AppImage and a `.deb`. macOS: a DMG, built on GitHub's macOS runners.
 
 The version is written once, as `VERSION` in [`XprotolabInterface.pro`](../XprotolabInterface.pro).
 qmake puts it in the executable's version resource, the code gets it as `APP_VERSION_STRING`,
@@ -121,14 +121,42 @@ version and the NSIS version, so one check covers a release. Report a detection 
   already bound to the bootloader.
 * ARM64 and 32-bit builds.
 
-## macOS (planned)
+## macOS package
 
-1. `qmake && make` with a macOS Qt 6 kit gives `xscope.app`. First: an arm64 or universal
-   `libs/mac/libusb-1.0.dylib` (the current one is x86_64 only) and a new `gt.icns`; set
-   `QMAKE_TARGET_BUNDLE_PREFIX` for the bundle identifier.
-2. `macdeployqt xscope.app -dmg`.
-3. Sign and notarize (`codesign --options runtime`, `xcrun notarytool submit --wait`,
-   `xcrun stapler staple`), or Gatekeeper blocks the download.
+[`macos/build-macos.sh`](macos/build-macos.sh) builds `XScopes-Interface-<version>-macos.dmg`: one
+universal app, "XScopes Interface.app" (Apple Silicon and Intel), for the macOS versions the Qt kit
+supports (Qt 6.12: macOS 14.4 and later; the script reads it from the kit). It builds libusb from
+the same verified release source as the Windows DLL (twice, joined with `lipo`), the application
+with `QMAKE_APPLE_DEVICE_ARCHS="x86_64 arm64"`, adds the licences to `Contents/Resources`,
+deploys Qt with `macdeployqt`, checks that every binary has both architectures and loads nothing
+from outside the bundle but the system, and wraps the app, an Applications link and the ReadMe
+([`macos/ReadMe.txt`](macos/ReadMe.txt)) in a DMG.
+
+There is no Mac here: [`.github/workflows/macos.yml`](../.github/workflows/macos.yml) runs the
+script on GitHub's macOS runners for every push to `master` (and `macos-ci`), every pull request
+and every `v*` tag, starts the app from the DMG as a smoke test, and keeps the DMG, its SHA-256,
+the logs and a screenshot as the run's artifact. Attach the tag's DMG to the release by hand.
+
+### Signing and notarization
+
+Without a certificate the app is signed ad hoc: it runs, but macOS blocks it once downloaded
+until the user allows it in System Settings > Privacy & Security. For a release, with the Apple
+Developer Program, add these repository secrets (Settings > Secrets and variables > Actions):
+
+* `MACOS_CERTIFICATE_P12`: the "Developer ID Application" certificate with its private key,
+  exported from Keychain Access as `.p12`, in base64 (`base64 -i cert.p12 | pbcopy`).
+* `MACOS_CERTIFICATE_PASSWORD`: the `.p12`'s password.
+* `MACOS_SIGN_IDENTITY`: the certificate's name, `Developer ID Application: <name> (<team ID>)`.
+* `NOTARY_APPLE_ID`, `NOTARY_TEAM_ID`, `NOTARY_PASSWORD` (an app-specific password of that Apple
+  ID, from account.apple.com): the DMG is then notarized and the ticket stapled to it.
+
+The same script runs on a Mac with Xcode and Qt (`QTDIR`, `QT_DOCS`, `MACOS_SIGN_IDENTITY`, ...;
+see its header), with `--dirty` for test builds.
+
+### Not done
+
+* A test on a real Mac with the scope: USB, the firmware upgrade, serial ports, `mac-css.qss`.
+* A new `gt.icns` (Bitmaps): it is still the 2014 design.
 
 ## Linux packages
 

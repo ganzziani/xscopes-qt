@@ -1,0 +1,108 @@
+# Builds the macOS DMG (universal: Apple Silicon and Intel) with packaging/macos/build-macos.sh,
+# starts the app from it as a smoke test, and keeps the DMG as a workflow artifact. A tag v* builds
+# the release DMG; attaching it to the GitHub release stays a manual step.
+#
+# Signing and notarization happen only when these repository secrets exist (Settings > Secrets
+# and variables > Actions); without them the app is signed ad hoc:
+#   MACOS_CERTIFICATE_P12       base64 of the "Developer ID Application" certificate + key (.p12)
+#   MACOS_CERTIFICATE_PASSWORD  the .p12's password
+#   MACOS_SIGN_IDENTITY         its name, e.g. "Developer ID Application: Gabotronics (TEAMID)"
+#   NOTARY_APPLE_ID, NOTARY_TEAM_ID, NOTARY_PASSWORD (an app-specific password of that Apple ID)
+name: macOS
+
+on:
+  push:
+    branches: [master, macos-ci]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dmg:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      QT_VERSION: 6.12.0
+      HAS_CERT: ${{ secrets.MACOS_CERTIFICATE_P12 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Qt
+        id: qt-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/Qt
+          key: qt-${{ env.QT_VERSION }}-macos-clang_64-serialport-docs-v1
+
+      - name: Install Qt and its documentation (aqtinstall, official Qt mirrors)
+        if: steps.qt-cache.outputs.cache-hit != 'true'
+        run: |
+          pipx install aqtinstall
+          aqt install-qt mac desktop "$QT_VERSION" clang_64 -m qtserialport -O "$HOME/Qt"
+          # Only the attribution pages are needed (Qt-third-party.txt)
+          aqt install-doc mac "$QT_VERSION" -O "$HOME/Qt" --archives qtcore qtgui qtnetwork
+
+      - name: Import the signing certificate
+        if: env.HAS_CERT == 'true'
+        env:
+          MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          KC="$RUNNER_TEMP/signing.keychain-db"
+          KC_PW="$(uuidgen)"
+          security create-keychain -p "$KC_PW" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KC_PW" "$KC"
+          echo "$MACOS_CERTIFICATE_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KC" -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/cert.p12"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KC_PW" "$KC" > /dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+
+      - name: Build the DMG
+        env:
+          MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+          NOTARY_APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
+          NOTARY_TEAM_ID: ${{ secrets.NOTARY_TEAM_ID }}
+          NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
+        run: |
+          export QTDIR="$HOME/Qt/$QT_VERSION/macos" QT_DOCS="$HOME/Qt/Docs"
+          export WORK="$RUNNER_TEMP/xscopes" OUT="$RUNNER_TEMP/dist"
+          bash packaging/macos/build-macos.sh
+
+      - name: Smoke test (start the app from the DMG)
+        run: |
+          DMG="$(ls "$RUNNER_TEMP"/dist/*.dmg)"
+          hdiutil attach "$DMG" -nobrowse -readonly -mountpoint "$RUNNER_TEMP/mnt" > /dev/null
+          APP="$RUNNER_TEMP/mnt/XScopes Interface.app"
+          "$APP/Contents/MacOS/xscope" > "$RUNNER_TEMP/dist/smoke-test.log" 2>&1 &
+          PID=$!
+          sleep 20
+          if ! kill -0 "$PID" 2> /dev/null; then
+              echo "The application exited during start-up:"; cat "$RUNNER_TEMP/dist/smoke-test.log"; exit 1
+          fi
+          screencapture -x "$RUNNER_TEMP/dist/smoke-test.png" || echo "no screenshot (screen recording not allowed)"
+          kill "$PID"; wait "$PID" 2> /dev/null || true
+          hdiutil detach "$RUNNER_TEMP/mnt" > /dev/null
+          echo "Started and kept running for 20 s. Its output:"; cat "$RUNNER_TEMP/dist/smoke-test.log"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xscopes-macos-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/dist/
+            ${{ runner.temp }}/xscopes/build/make.log
+            ${{ runner.temp }}/xscopes/macdeployqt.log
+          if-no-files-found: warn
+
+      - name: Remove the signing keychain
+        if: always() && env.HAS_CERT == 'true'
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true

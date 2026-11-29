@@ -16,7 +16,7 @@ It contains third-party code under other licences. Nothing here is optional: kee
 | [QextSerialPort](https://github.com/qextserialport/qextserialport) | vendored | MIT | [`MIT-QextSerialPort.txt`](MIT-QextSerialPort.txt) (also in every file header) | [`extserialport/`](../extserialport/) — patched for Qt 6 only |
 | [ICU](https://icu.unicode.org/) (Linux packages only) | 73.2, shipped as `libicu*.so.73` with Qt's Linux libraries | Unicode/ICU licence (permissive) and the notices of its parts | [`ICU-73.txt`](ICU-73.txt) | <https://github.com/unicode-org/icu/releases/tag/release-73-2>, unmodified |
 | X11 helper libraries (Linux packages only): `libxcb-cursor`, `-icccm`, `-image`, `-keysyms`, `-render-util`, `-util`, `libxkbcommon-x11` | as in the build host's distribution (Ubuntu 22.04 for releases) | MIT / X11 | `<package>-copyright.txt`, copied from the distribution package by the Linux build; `bundled-libraries.txt` lists them | the distribution's source packages, unmodified |
-| [libusb](https://libusb.info/) (Windows only; Linux uses the system's) | 1.0.30, shipped as `libusb-1.0.dll` | LGPL-2.1-or-later | [`LGPL-2.1.txt`](LGPL-2.1.txt) | <https://github.com/libusb/libusb/releases/tag/v1.0.30> (archive verified in [`libs/win/README.md`](../libs/win/README.md)) |
+| [libusb](https://libusb.info/) (Windows and macOS; Linux uses the system's) | 1.0.30, shipped as `libusb-1.0.dll` (macOS: `libusb-1.0.0.dylib`, built from the release source) | LGPL-2.1-or-later | [`LGPL-2.1.txt`](LGPL-2.1.txt) | <https://github.com/libusb/libusb/releases/tag/v1.0.30> (archive verified in [`libs/win/README.md`](../libs/win/README.md)) |
 | [Liberation Mono](https://github.com/liberationfonts/liberation-fonts) | 2.1.5, embedded in the binary | SIL OFL 1.1 | [`OFL-1.1.txt`](OFL-1.1.txt) | [`Bitmaps/LiberationMono-Regular.ttf`](../Bitmaps/LiberationMono-Regular.ttf), [`-Bold.ttf`](../Bitmaps/LiberationMono-Bold.ttf) — unmodified |
 | Visual C++ runtime (`vcruntime140*.dll`, `msvcp140*.dll`, …) | from Visual Studio 2022 | Microsoft's redistribution terms for Visual Studio | — | not open source; redistributable as part of an application |
 
@@ -40,7 +40,7 @@ It contains third-party code under other licences. Nothing here is optional: kee
     Qt prunes). GPLv3 section 6(d) allows the source on a third party's server with clear
     directions next to the binary, but we stay responsible for it being there as long as the
     binary is offered: if Qt's archive ever drops it, attach the archives to the release.
-  * **libusb** (LGPL-2.1, Windows only): `libusb-1.0.30.tar.bz2` (and its `.asc` signature) is
+  * **libusb** (LGPL-2.1, in the Windows and macOS packages): `libusb-1.0.30.tar.bz2` (and its `.asc` signature) is
     attached to the release. The LGPL-2.1 has no third-party server clause: the source has to
     come with the binary or "from the same place".
   The installed `ReadMe.txt` names the release, where these are.
@@ -99,6 +99,13 @@ The Linux packages (`packaging/linux/build-linux.sh`) carry the same files in
 `bundled-libraries.txt` and a `<package>-copyright.txt` for every bundled library that is not
 Qt's. The build stops if the AppImage holds a library without one. libusb is not shipped there.
 The release notes link the Qt sources for the Linux packages as for the Windows installer.
+
+The macOS DMG (`packaging/macos/build-macos.sh`) carries them in the app bundle's
+`Contents/Resources/` (`gpl.txt` and `licenses/`, with `Qt-third-party.txt` written for macOS,
+`qt-third-party.py --platform macos`). It bundles libusb as `Contents/Frameworks/libusb-1.0.0.dylib`,
+built from the same `libusb-1.0.30.tar.bz2` that is attached to the release, still a separate,
+replaceable library; `ICU-73.txt` goes in only if the Qt kit brings its own ICU (Qt for macOS uses
+the system's).
 
 The installed `libusb-1.0.dll` must stay a drop-in replaceable DLL (do not merge it into the
 executable); the Qt DLLs and plugin folders next to it are deployed unmodified by `windeployqt`.

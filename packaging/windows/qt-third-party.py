@@ -1,9 +1,9 @@
 """Writes the notices of the third-party code inside the Qt libraries that a build ships
-(Qt-third-party.txt in the installed licenses folder). build-installer.bat (Windows) and
-packaging/linux/build-linux.sh run it for every package, with the Qt version they build with,
-so the notices always match the Qt libraries in the payload.
+(Qt-third-party.txt in the installed licenses folder). build-installer.bat (Windows),
+packaging/linux/build-linux.sh and packaging/macos/build-macos.sh run it for every package, with
+the Qt version they build with, so the notices always match the Qt libraries in the payload.
 
-    python qt-third-party.py --version 6.12.0 --docs C:/Qt/Docs --out <file> [--platform linux]
+    python qt-third-party.py --version 6.12.0 --docs C:/Qt/Docs --out <file> [--platform linux|macos]
 
 The source is the attribution pages in Qt's offline documentation (the Qt installer's
 documentation component), as Qt's "Licenses Used in Qt" gives them.
@@ -26,6 +26,9 @@ SKIP_ALL = {
 SKIP = {
     'windows': SKIP_ALL | {'forkfd', 'xcb-xinput'},            # Unix / XCB only
     'linux': SKIP_ALL | {'d3d12memoryallocator', 'rhi-miniengine-d3d12-mipmap', 'wintab'},
+    # Qt's Cocoa plugin and CoreFoundation event dispatcher are macOS code
+    'macos': (SKIP_ALL - {'cocoa-platform-plugin', 'qeventdispatcher-cf'})
+             | {'d3d12memoryallocator', 'rhi-miniengine-d3d12-mipmap', 'wintab', 'xcb-xinput'},
 }
 
 HEADER = """Third-party code inside the Qt libraries

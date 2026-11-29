@@ -99,11 +99,15 @@ win32 {
     COPIES += runtime
 }
 
-macx: LIBS += $$PWD/libs/mac/libusb-1.0.dylib
-
 unix:!macx: LIBS += -lusb-1.0
 
 macx {
+    # libusb: packaging/macos/build-macos.sh builds a universal (arm64 + x86_64) one from the
+    # release source and passes it as LIBUSB_MAC. libs/mac/libusb-1.0.dylib is an old x86_64 copy.
+    isEmpty(LIBUSB_MAC): LIBUSB_MAC = $$PWD/libs/mac/libusb-1.0.dylib
+    LIBS += $$LIBUSB_MAC
+    # Bundle identifier com.gabotronics.xscope
+    QMAKE_TARGET_BUNDLE_PREFIX = com.gabotronics
     ICON = "Bitmaps/gt.icns"
 }
 
